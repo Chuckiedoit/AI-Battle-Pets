@@ -119,6 +119,7 @@ namespace BattlePets
         }
 
         public string HpText(int side) { return meters[side].Label; }
+        public string Activity(int side, bool compact) { return meters[side].Activity(compact); }
         public string MeterTitle(int side)
         {
             var p = Config.Pets[side];

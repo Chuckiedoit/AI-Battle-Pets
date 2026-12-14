@@ -88,6 +88,24 @@ namespace BattlePets
         }
 
         bool Stale { get { return DateTime.UtcNow - Fetched > TimeSpan.FromMinutes(5); } }
+        static string Count(decimal n, bool compact)
+        {
+            if (!compact || n < 100000) return n.ToString("0");
+            int scale = 0;
+            while (n >= 1000 && scale < 6) { n /= 1000; scale++; }
+            return (Math.Floor(n * 10) / 10).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+                + " KMBTPE"[scale];
+        }
+
+        internal string Activity(bool compact)
+        {
+            if (Pet.Mode == HpMode.Weekly) return "";
+            string tokens = Counters.Unreadable || Counters.Missing ? "N/A" :
+                Count((decimal)Counters.Input + Counters.Output, compact);
+            string calls = Counters.Unreadable ? "N/A" : Count(Counters.Requests, compact);
+            return compact ? "Token " + tokens + "   ·   API " + calls :
+                L.T("本机累计 Token ", "Local tokens ") + tokens + L.T("  ·  API 提问次数 ", "  ·  API attempts ") + calls;
+        }
         public string Label
         {
             get

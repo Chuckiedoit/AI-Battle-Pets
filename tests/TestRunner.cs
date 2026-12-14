@@ -71,6 +71,8 @@ namespace BattlePets
             p.Mode = HpMode.Tokens;
             m.Counters.Add(new Reply { InputTokens = 20000, OutputTokens = 30000 });
             Check(m.Percent == 50, "combined token meter");
+            m.Counters.Requests = 12;
+            Check(m.Activity(true) == "Token 50000   ·   API 12", "both counter totals");
             p.Mode = HpMode.Budget;
             p.InputRate = 20; p.OutputRate = 70;
             Check(m.Cost == 2.5m && m.Percent == 75, "custom local budget");
@@ -78,6 +80,9 @@ namespace BattlePets
             Check(!m.Percent.HasValue, "unknown price when usage missing");
             p.Mode = HpMode.Tokens;
             Check(!m.Percent.HasValue, "missing tokens");
+            Check(m.Activity(true) == "Token N/A   ·   API 12", "missing token data keeps API attempts");
+            p.Mode = HpMode.Weekly;
+            Check(m.Activity(true) == "" && m.Activity(false) == "", "no weekly footer");
             Console.WriteLine("PASS  Six base health modes, unknown and zero states, expiry and currencies");
         }
 
