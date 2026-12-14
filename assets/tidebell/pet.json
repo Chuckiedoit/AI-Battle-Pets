@@ -1,0 +1,12 @@
+{
+  "id": "tidebell",
+  "name": "Tidebell",
+  "author": "AI Battle Pets project",
+  "license": "Pending rights review",
+  "idle": ["idle1.png", "idle2.png", "idle3.png", "idle4.png", "idle5.png", "idle6.png", "idle7.png", "idle8.png"],
+  "attack": ["attack1.png", "attack2.png", "attack3.png", "attack4.png", "attack5.png", "attack6.png", "attack7.png", "attack8.png"],
+  "hurt": ["hurt1.png", "hurt2.png", "hurt3.png"],
+  "down": ["down1.png", "down2.png", "down3.png", "down4.png"],
+  "fps": 8,
+  "sound": "hit.wav"
+}
