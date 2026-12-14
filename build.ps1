@@ -20,7 +20,7 @@ try {
     # Use an explicit allowlist and verify hashes before invoking the compiler.
     $allow = @{}
     foreach ($line in (Get-Content -LiteralPath ASSETS.sha256)) {
-        if ($line -cnotmatch '^([a-f0-9]{64})  (assets/(?:app\.ico|(?:tidebell|kilnkin)/(?:pet\.json|hit\.wav|(?:idle|attack|down|hurt)[1-9][0-9]?\.png)))$') {
+        if ($line -cnotmatch '^([a-f0-9]{64})  (assets/(?:app\.ico|(?:tidebell|kilnkin)/(?:pet\.json|hit\.wav|(?:idle|attack|down|hurt)[1-9][0-9]?\.png))|docs/images/(?:settings|battle|bubble)\.png)$') {
             throw 'Invalid asset inventory entry.'
         }
         $hash = $Matches[1]
@@ -34,7 +34,7 @@ try {
         $null = New-Item -Path (Split-Path -Parent $target) -ItemType Directory -Force
         Copy-Item -LiteralPath $relative -Destination $target
     }
-    if (@(Get-ChildItem -LiteralPath assets -File -Recurse -Force).Count -ne $allow.Count -or $allow.Count -ne 51) {
+    if (@(Get-ChildItem -LiteralPath assets,docs\images -File -Recurse -Force).Count -ne $allow.Count -or $allow.Count -ne 54) {
         throw 'Unexpected assets. Review provenance and update the inventory before building.'
     }
 

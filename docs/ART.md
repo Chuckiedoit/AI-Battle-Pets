@@ -5,11 +5,11 @@
 | [`tidebell`](../assets/tidebell/pet.json) | ![Tidebell](../assets/tidebell/idle1.png) Tidebell · 汐铃 | A sea bell floats on ribbon fins. The clapper swings behind each turn. | Two rising and falling chimes with a low pulse |
 | [`kilnkin`](../assets/kilnkin/pet.json) | ![Kilnkin](../assets/kilnkin/idle1.png) Kilnkin · 陶栗 | A walking clay kiln lifts a pincer and emits sparks from a tilted chimney. | Three staggered, descending tones |
 
-Both packs were created for this project with AI assistance. [ArtForge.cs](../tools/ArtForge.cs) contains the original pixel geometry, palettes, keyframe poses and audio synthesis. It uses the Windows drawing library to encode PNGs. All sound comes from sine waves, with no samples. The generator reads no source artwork, fonts, online resources or previous project files. The two packs contain 46 sprites and two PCM sound effects plus their two manifests. Their rights and distribution terms await review. A manifest declaration alone cannot establish ownership.
+Both packs were created for this project with AI assistance. `tools/ArtForge.cs` contains the original pixel geometry, palettes, keyframe poses and audio synthesis. It uses the Windows drawing library to encode PNGs. All sound comes from sine waves, with no samples. The generator reads no source artwork, fonts, online resources or previous project files. The two packs contain 46 sprites and two PCM sound effects plus their two manifests. Their rights and distribution terms await review. A manifest declaration alone cannot establish ownership.
 
 两套默认角色均为本项目在 AI 辅助下新设计的像素动画，音效通过合成波形生成。素材生成器无需外部图片、字体或音频采样。默认角色的权属和分发许可仍待确认，清单中的文字不能替代授权证明。
 
-The executable and tray use a separate [Tidebell badge](../assets/app.ico). [ArtIcon.cs](../tools/ArtIcon.cs) draws it from a 16 × 16 pixel grid with a coral crest. The icon contains 16, 32, 48, 64, 128 and 256 pixel sizes. It shares the same provenance and pending rights status as the two packs.
+The executable and tray use a separate [Tidebell badge](../assets/app.ico). `tools/ArtIcon.cs` draws it from a 16 × 16 pixel grid with a coral crest. The icon contains 16, 32, 48, 64, 128 and 256 pixel sizes. It shares the same provenance and pending rights status as the two packs.
 
 ## Make a pack in Settings · 用图片制作
 

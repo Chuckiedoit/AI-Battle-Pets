@@ -23,7 +23,7 @@ try {
     $forbidden = '(^|/)(\.env(\..*)?|settings[^/]*\.json|usage[^/]*\.json|[^/]*_hp\.txt|[^/]*\.(pem|key|crx|pfx|p12|cer|log|sqlite[0-9]?|zip|rar|7z|exe|dll|ttf|woff2?|otf|mp3|gif|jpg|jpeg|webp|svg))$'
     $assets = @{}
     foreach ($item in (Get-Content -LiteralPath ASSETS.sha256)) {
-        if ($item -cnotmatch '^([0-9a-f]{64})  (assets/[a-z0-9_./-]+)$') { throw 'Invalid SHA256 inventory.' }
+        if ($item -cnotmatch '^([0-9a-f]{64})  (assets/[a-z0-9_./-]+|docs/images/(?:settings|battle|bubble)\.png)$') { throw 'Invalid SHA256 inventory.' }
         $name = $Matches[2]
         if ($name.Contains('..') -or $Matches[1] -ne (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash) {
             throw 'Asset hash mismatch.'

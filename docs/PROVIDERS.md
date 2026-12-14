@@ -49,8 +49,8 @@ The plugin format is a flat UTF-8 JSON object up to 4 KiB with exactly those fou
 
 ## Implement a new wire protocol
 
-1. Add a sealed `ProviderAdapter` in [Adapters.cs](../src/Providers/Adapters.cs). Implement a fixed relative route, request object and reply parser. Only override `Authenticate` if the service requires a different header. Keep operational credentials out of URLs, bodies, diagnostics and source.
-2. Register the profile and official base in [ProviderRegistry.cs](../src/Providers/ProviderRegistry.cs). Keep model choices out of rendering and combat. Reuse the shared transport, its 90-second deadline, 1 MiB response limit and sanitized exceptions.
+1. Add a sealed `ProviderAdapter` in `src/Providers/Adapters.cs`. Implement a fixed relative route, request object and reply parser. Only override `Authenticate` if the service requires a different header. Keep operational credentials out of URLs, bodies, diagnostics and source.
+2. Register the profile and official base in `src/Providers/ProviderRegistry.cs`. Keep model choices out of rendering and combat. Reuse the shared transport, its 90-second deadline, 1 MiB response limit and sanitized exceptions.
 3. Return visible answer text and nullable input/output counts. Discard tool calls, hidden reasoning and display directives. Add a quota implementation only after verifying a documented provider endpoint, authentication scope, unit and failure semantics.
-4. For declarative reuse, add a reviewed protocol name to [Plugins.cs](../src/Providers/Plugins.cs). Never load assemblies or run commands from a plugin directory.
-5. Add deterministic fixtures to [ProviderTests.cs](../tests/ProviderTests.cs). Assert the route, headers, payload, response parsing, missing usage, invalid input, cancellation and secret handling. The test handler is in memory and needs no provider credentials.
+4. For declarative reuse, add a reviewed protocol name to `src/Providers/Plugins.cs`. Never load assemblies or run commands from a plugin directory.
+5. Add deterministic fixtures to `tests/ProviderTests.cs`. Assert the route, headers, payload, response parsing, missing usage, invalid input, cancellation and secret handling. The test handler is in memory and needs no provider credentials.
