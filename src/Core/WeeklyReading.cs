@@ -47,8 +47,7 @@ namespace BattlePets
         }
     }
 
-    // Never search PATH, run a shell or read Codex credentials. Only an explicit
-    // refresh can launch the signed Windows client from its installed location.
+    // Never search PATH, run a shell or read Codex credentials. Weekly mode can launch the signed Windows client from its installed location.
     internal static class CodexUsage
     {
         [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
@@ -136,7 +135,7 @@ namespace BattlePets
                         try
                         {
                             process.BeginErrorReadLine();
-                            process.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""ai_battle_pets"",""title"":""AI Battle Pets"",""version"":""0.3.4""}}}");
+                            process.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""ai_battle_pets"",""title"":""AI Battle Pets"",""version"":""0.3.5""}}}");
                             if (Read(process, 1) == null) return null;
                             process.StandardInput.WriteLine(@"{""method"":""initialized""}");
                             process.StandardInput.WriteLine(@"{""id"":2,""method"":""account/rateLimits/read""}");

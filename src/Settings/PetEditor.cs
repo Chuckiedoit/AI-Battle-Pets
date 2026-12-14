@@ -251,8 +251,8 @@ namespace BattlePets
                 hpInfo.Height = 400 - hpInfo.Top;
                 hpInfo.TextAlign = ContentAlignment.TopLeft;
                 hpInfo.Text = p.CodexWeekly
-                    ? L.T("保存后右键「刷新用量」，读取本机 Codex CLI 登录账号的 7 天窗口。与角色 API Key 无关。两侧选择此项会共用同一订阅读数。",
-                        "Save, then right-click → Refresh usage. Both pets share the local Codex CLI account. The pet API key is separate. Only a 7-day window is accepted.")
+                    ? L.T("保存后每 3 分钟自动同步，隐藏时也同步。两侧共用本机 Codex 账号的 7 天用量。失败时标记旧值，周重置后清除。",
+                        "Syncs every 3 minutes, even in the tray. Both pets share the signed-in Codex account. Failed checks mark the last reading stale until reset.")
                     : L.T("按订阅页填已用比例，勾选本地重置时间才启用。血条显示剩余比例，到期后需重新记录。",
                         "Check the local reset time to apply. HP shows the remaining share. Update after reset.");
                 switch (p.WeeklyKind)

@@ -63,7 +63,7 @@ try {
             Copy-Item -LiteralPath $file -Destination $target
         }
         $null = New-Item -Path dist -ItemType Directory -Force
-        $out = Join-Path $PSScriptRoot 'dist\AI-Battle-Pets-0.3.4-windows-x64.zip'
+        $out = Join-Path $PSScriptRoot 'dist\AI-Battle-Pets-0.3.5-windows-x64.zip'
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $tempZip = Join-Path $run 'portable.zip'
         [IO.Compression.ZipFile]::CreateFromDirectory($stage, $tempZip, [IO.Compression.CompressionLevel]::Optimal, $true)

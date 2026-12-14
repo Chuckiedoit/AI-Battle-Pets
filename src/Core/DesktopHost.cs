@@ -105,10 +105,17 @@ namespace BattlePets
             ReloadMeters();
             for (int i = 0; i < 2; i++)
             {
+                if (meters[i].UsesCodex && previous[i].UsesCodex)
+                {
+                    meters[i].Weekly = previous[i].Weekly;
+                    meters[i].Fetched = previous[i].Fetched;
+                    meters[i].WeeklyError = previous[i].WeeklyError;
+                }
                 if (reset[i]) { meters[i].Counters = new Usage(); Persist(i); }
                 else if (previous[i].Pet.ArtId == next.Pets[i].ArtId) meters[i].Simulation = previous[i].Simulation;
             }
             RefreshLocal();
+            RefreshWeekly();
             return clean;
         }
 
@@ -125,6 +132,7 @@ namespace BattlePets
             var p = Config.Pets[side];
             return p.Name + "  ·  " + p.Model + "  ·  " + HpText(side);
         }
+        public int? DisplayPercent(int side) { return meters[side].DisplayPercent; }
         public int? HpPercent(int side) { return meters[side].Percent; }
         public string HpDetail(int side) { return meters[side].Detail; }
         public void Hit(int target, int damage)
@@ -211,21 +219,26 @@ namespace BattlePets
             finally { m.Querying = false; }
         }
 
-        async void RefreshWeekly()
+        bool codexBusy;
+
+        internal async void RefreshWeekly()
         {
-            var selected = meters.Where(m => m.Pet.Mode == HpMode.Weekly && m.Pet.WeeklyKind == WeeklySource.Codex).ToArray();
-            if (TestMode || selected.Length == 0 || selected.Any(m => m.Querying)) return;
-            foreach (var m in selected) { m.Querying = true; m.Weekly = null; m.WeeklyError = null; }
+            if (!TestMode) await ReadCodexAsync(CodexUsage.Fetch);
+        }
+
+        internal async Task ReadCodexAsync(Func<CancellationToken, Task<WeeklyReading>> fetch)
+        {
+            if (codexBusy || !meters.Any(m => m.UsesCodex)) return;
+            codexBusy = true;
+            foreach (var m in meters.Where(m => m.UsesCodex)) m.Querying = true;
             WeeklyReading reading = null;
-            try { reading = await CodexUsage.Fetch(lifetime.Token); }
-            catch (Exception) { }
-            foreach (var m in selected)
-            {
-                m.Querying = false;
-                m.Weekly = reading;
-                m.Fetched = DateTime.UtcNow;
-                if (reading == null) m.WeeklyError = L.T("未取得有效周读数，请检查官方客户端、登录状态和网络。", "No valid weekly reading. Check the signed client, login and network.");
-            }
+            try { reading = await fetch(lifetime.Token); }
+            catch (Exception) { /* No raw client errors or account data in the UI. */ }
+            finally { codexBusy = false; }
+            if (lifetime.IsCancellationRequested) return;
+            // Settings can replace both meters during a query. Only update current Codex slots.
+            foreach (var m in meters.Where(m => m.UsesCodex))
+                m.FinishCodex(reading, DateTime.UtcNow);
         }
         async void StartRefresh(int side) { await RefreshAsync(side); }
         internal async Task RefreshAsync(int side)

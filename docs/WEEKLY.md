@@ -1,8 +1,8 @@
 # Weekly usage · 每周订阅用量
 
-在 **设置 → 显示模式 → 每周订阅用量 → 来源** 中为两侧分别选择。血量表示剩余比例。右键 **刷新用量** 立即重读，**查看血量详情** 显示来源、已用、剩余和重置时间（如果有）。除手动记录外，超过五分钟的读数会失效。不同服务的用量不会相加。
+在 **设置 → 显示模式 → 每周订阅用量 → 来源** 中为两侧分别选择。血量表示剩余比例。右键 **刷新用量** 立即重读，**查看血量详情** 显示来源、已用、剩余和重置时间（如果有）。Codex 每 3 分钟自动同步，隐藏时也会同步。查询失败或读数超过 5 分钟会标记为已过期，周重置后不再显示。其他自动来源超过 5 分钟后显示不可用。不同服务的用量不会相加。
 
-Select a source per pet under **Settings → Mode → Weekly subscription usage → Source**, then **Save both**. A 28% used reading gives 72% remaining HP. The bar rounds remaining percentages up to whole numbers. Right-click **Refresh usage** to check again and **Health details** for the breakdown. Missing, malformed, expired and unsupported data show as unavailable.
+Select a source per pet under **Settings → Mode → Weekly subscription usage → Source**, then **Save both**. A 28% used reading gives 72% remaining HP. The bar rounds remaining percentages up to whole numbers. Right-click **Refresh usage** to check again and **Health details** for the breakdown. Missing or invalid data show as unavailable. Codex can display the last successful reading marked stale until the weekly reset.
 
 ## Muse on this PC · 本机 Muse
 
@@ -15,7 +15,7 @@ Muse depends on an existing local sync. This is a local reading, with no indepen
 
 ## Local CLI sources · 命令行客户端
 
-- **Codex**. Right-click Refresh usage to call the [signed-in Codex client](https://developers.openai.com/codex/app-server/). Only a 10,080-minute window in the Codex bucket qualifies. Both pets share the signed-in account. No local export needed.
+- **Codex**. Checks run at startup, after saving and every three minutes, even when hidden. Failed checks retain the last value marked stale until reset. Right-click Refresh usage to call the [signed-in Codex client](https://developers.openai.com/codex/app-server/). Only a 10,080-minute window in the Codex bucket qualifies. Both pets share the signed-in account. No local export needed.
 - **Claude Code**. The [status line interface](https://code.claude.com/docs/en/statusline) can supply `rate_limits.seven_day.used_percentage` and `resets_at` after a request on eligible accounts. The five-hour window is ignored.
 - **Google Antigravity**. The [CLI status line](https://antigravity.google/docs/cli/statusline/) can supply a `quota` object. Enter the exact bucket ID ending in `-weekly`, such as `gemini-weekly`. It must include an enabled remaining fraction and an ISO reset timestamp with time zone. Count-only or five-hour limits are excluded.
 

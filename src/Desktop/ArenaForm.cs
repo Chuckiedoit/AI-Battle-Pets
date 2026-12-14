@@ -20,6 +20,8 @@ namespace BattlePets
         private readonly OverlaySurface surface;
         private readonly Duel duel;
         private readonly Timer timer = new Timer { Interval = 33 };
+        // Separate from animation ticks so tray mode keeps the weekly reading current.
+        private readonly Timer codexTimer = new Timer { Interval = 180000 };
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private readonly string[] drafts = { "", "" };
         private readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -121,6 +123,9 @@ namespace BattlePets
                 // Alt+Space with repeat suppression. If occupied, the menu and click stay available.
                 shortcut = RegisterHotKey(Handle, AskKey, 0x4001, (uint)Keys.Space);
                 tray.Visible = true;
+                codexTimer.Tick += delegate { host.RefreshWeekly(); };
+                codexTimer.Start();
+                host.RefreshWeekly();
             }
             Step();
             if (!host.TestMode) timer.Start();
@@ -361,6 +366,7 @@ namespace BattlePets
         {
             if (disposing)
             {
+                codexTimer.Dispose();
                 timer.Dispose();
                 if (bubble != null) bubble.Dispose();
                 tray.Dispose();

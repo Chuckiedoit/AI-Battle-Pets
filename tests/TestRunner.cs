@@ -276,7 +276,35 @@ namespace BattlePets
                 var m = new Health(h.Config.Pets[1], new Usage()) { Weekly = parse(json), Fetched = DateTime.UtcNow };
                 Check(m.Percent == 69, "Codex remaining");
                 m.Fetched = DateTime.UtcNow.AddMinutes(-6);
-                Check(m.Percent == null, "Codex expiry");
+                Check(m.Percent == null && m.DisplayPercent == 69 && m.Label.Contains("Stale"), "aged Codex display only");
+                var before = m.Fetched;
+                m.FinishCodex(null, DateTime.UtcNow);
+                Check(m.Fetched == before && m.Detail.Contains("Last sync"), "failure preserves original timestamp");
+                m.Weekly.Reset = 1;
+                Check(m.DisplayPercent == null && !m.Historical, "discard at weekly reset");
+                int calls = 0;
+                Func<CancellationToken,Task<WeeklyReading>> read = token => {
+                    calls++;
+                    return Task.FromResult(parse(json));
+                };
+                h.Config.Pets[0].Source = WeeklySource.Codex;
+                h.ReadCodexAsync(read).GetAwaiter().GetResult();
+                Check(calls == 1 && h.HpPercent(0) == 69 && h.HpPercent(1) == 69, "one shared Codex query");
+                var pending = new TaskCompletionSource<WeeklyReading>();
+                var request = h.ReadCodexAsync(token => pending.Task);
+                h.ReadCodexAsync(read).GetAwaiter().GetResult();
+                Check(calls == 1 && h.DisplayPercent(1) == 69, "no overlapping query or blank bar");
+                pending.SetResult(null);
+                var limit = DateTime.UtcNow.AddSeconds(3);
+                while (!request.IsCompleted && DateTime.UtcNow < limit) Application.DoEvents();
+                Check(request.IsCompleted, "weekly request completed");
+                request.GetAwaiter().GetResult();
+                Check(h.HpPercent(1) == null && h.DisplayPercent(1) == 69 && h.HpText(1).Contains("Stale"), "failed sync");
+                h.ReadCodexAsync(read).GetAwaiter().GetResult();
+                Check(h.HpPercent(1) == 69 && !h.HpText(1).Contains("Stale"), "recovery clears stale mark");
+                h.Config.Pets[0].Source = h.Config.Pets[1].Source = WeeklySource.Manual;
+                h.ReadCodexAsync(read).GetAwaiter().GetResult();
+                Check(calls == 2, "no requests without a Codex meter");
             }
             L.English = false;
             Console.WriteLine("PASS  English interface, weekly usage, official window, manual expiry and restart");

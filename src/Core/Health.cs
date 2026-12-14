@@ -36,10 +36,36 @@ namespace BattlePets
                 bool automatic = Pet.WeeklyKind != WeeklySource.Manual;
                 var w = automatic ? Weekly : Pet.WeekUsed.HasValue
                     ? new WeeklyReading { Used = Pet.WeekUsed.Value, Reset = Pet.ResetUnix } : null;
-                if (w == null || !w.Valid || (automatic && Stale)) return null;
+                if (w == null || !w.Valid || (automatic && Stale) || (UsesCodex && WeeklyError != null)) return null;
                 return w;
             }
         }
+        internal bool UsesCodex { get { return Pet.Mode == HpMode.Weekly && Pet.WeeklyKind == WeeklySource.Codex; } }
+        internal bool Historical
+        {
+            get { return UsesCodex && Weekly != null && Weekly.Valid && (Stale || WeeklyError != null); }
+        }
+
+        // A previous reading may be drawn, but cannot decide a live battle.
+        internal int? DisplayPercent { get { return Historical ? 100 - Weekly.Used : Percent; } }
+
+        internal void FinishCodex(WeeklyReading reading, DateTime now)
+        {
+            Querying = false;
+            if (reading != null && reading.Valid)
+            {
+                Weekly = reading;
+                Fetched = now;
+                WeeklyError = null;
+            }
+            else
+            {
+                if (Weekly != null && !Weekly.Valid) Weekly = null;
+                WeeklyError = L.T("未取得有效周读数，请检查官方客户端、登录状态和网络。",
+                    "No valid weekly reading. Check the signed client, login and network.");
+            }
+        }
+
         public bool WriteFailed;
 
         public Health(PetConfig p, Usage counts)
@@ -110,6 +136,7 @@ namespace BattlePets
         {
             get
             {
+                if (Historical) return L.T("已过期 ", "Stale ") + (100 - Weekly.Used) + "%";
                 int? n = Percent;
                 string mode = new[] { L.T("模拟", "Sim"), L.T("额度", "API"), "Token", L.T("请求", "Calls"), L.T("预算", "Cost"), L.T("手动", "HP"), L.T("周余", "Week") }[(int)Pet.Mode];
                 if (Pet.Mode == HpMode.Weekly)
@@ -137,6 +164,10 @@ namespace BattlePets
                 {
                     var w = Snapshot;
                     string source = WeeklyFiles.Names()[(int)Pet.WeeklyKind] + "\n";
+                    if (Historical)
+                        return source + Label + L.T(" · 上次同步 ", " · Last sync ") +
+                            Fetched.ToLocalTime().ToString("MM-dd HH:mm") + "\n" +
+                            (Querying ? L.T("正在查询…", "Checking…") : WeeklyError ?? L.T("等待刷新。", "Waiting for refresh."));
                     if (Querying) return source + L.T("正在查询…", "Checking…");
                     if (w == null) return source + (Pet.WeeklyKind != WeeklySource.Manual
                         ? WeeklyError ?? L.T("周用量不可用，请刷新用量。", "Weekly usage unavailable. Refresh usage.")

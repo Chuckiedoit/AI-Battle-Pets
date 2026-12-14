@@ -69,7 +69,7 @@ namespace BattlePets
         private void Meter(Graphics g, int side)
         {
             bool right = side == 1;
-            int? level = host.HpPercent(side);
+            int? level = host.DisplayPercent(side);
             double value = level ?? -1;
             var pet = host.Config.Pets[side];
             double current = lastMode[side] == pet.Mode ? progress[side] : value;
