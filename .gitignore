@@ -1,0 +1,37 @@
+# Build and editor output
+/build/
+/dist/
+/bin/
+/obj/
+/.vs/
+/.vscode/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.user
+*.suo
+*.tmp
+*.bak
+*.log
+Thumbs.db
+.DS_Store
+
+# Local-only data and credentials
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crx
+*.cer
+*.db
+*.sqlite*
+settings*.json
+usage*.json
+*hp.txt
+/local/
+/plugins/
+/packs/
+/imports/
+**/node_modules/
