@@ -5,7 +5,7 @@
   "Sound": false,
   "Pets": [
     {
-      "Name": "汐铃",
+      "Name": "汐铃 Tidebell",
       "ArtId": "tidebell",
       "Provider": "ollama",
       "Endpoint": "http://127.0.0.1:11434",
@@ -22,7 +22,7 @@
       "Currency": "USD"
     },
     {
-      "Name": "陶栗",
+      "Name": "陶栗 Kilnkin",
       "ArtId": "kilnkin",
       "Provider": "deepseek",
       "Endpoint": "https://api.deepseek.com",

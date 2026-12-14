@@ -34,6 +34,7 @@ namespace BattlePets
             {
                 Config = File.Exists(configFile) ? LocalFile.Read<AppConfig>(configFile) : AppConfig.Defaults(Providers);
                 Config.Validate(Providers);
+                foreach (var pet in Config.Pets) pet.UpgradeDefaultName();
                 Art = LoadArt(Config);
             }
             catch (Exception)
@@ -118,6 +119,11 @@ namespace BattlePets
         }
 
         public string HpText(int side) { return meters[side].Label; }
+        public string MeterTitle(int side)
+        {
+            var p = Config.Pets[side];
+            return p.Name + "  ·  " + p.Model + "  ·  " + HpText(side);
+        }
         public int? HpPercent(int side) { return meters[side].Percent; }
         public string HpDetail(int side) { return meters[side].Detail; }
         public void Hit(int target, int damage)

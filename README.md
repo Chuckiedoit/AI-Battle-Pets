@@ -15,6 +15,8 @@ Tidebell and Kilnkin live on your Windows desktop. Let them spar offline, ask ei
 
 ![The two independent profile selectors and settings panel](docs/images/settings.png)
 
+The default names are 汐铃 Tidebell and 陶栗 Kilnkin. All seven meters show the configured chat model below the bar. In weekly mode the label beside the number identifies the source where supported. Health details shows the complete model ID even when the overlay shortens it.
+
 ## Desktop controls
 
 | Gesture | Effect |

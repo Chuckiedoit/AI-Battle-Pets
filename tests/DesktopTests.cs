@@ -92,7 +92,7 @@ namespace BattlePets
                     scene.Draw(g, 0, false);
                     Check(scene.PetAt(new Point(125, 160)) == 0 && scene.PetAt(new Point(387, 160)) == 1,
                         "paired hover targets");
-                    Check(image.GetPixel(125, 84).A != 0, "hover badge");
+                    Check(image.GetPixel(125, 95).A != 0, "hover badge");
                     Save(image, "hover");
                 }
             }
@@ -104,6 +104,28 @@ namespace BattlePets
             Check(host.TestMode, "test host must disable shell integration");
             TestClock();
             TestEdges(host);
+            var leftPet = host.Config.Pets[0];
+            var rightPet = host.Config.Pets[1];
+            var savedMode = leftPet.Mode;
+            var savedName = leftPet.Name;
+            var savedModel = leftPet.Model;
+            try
+            {
+                leftPet.Name = "汐铃";
+                leftPet.UpgradeDefaultName();
+                Check(leftPet.Name == "汐铃 Tidebell" && rightPet.Name == "陶栗 Kilnkin", "bilingual upgrade");
+                leftPet.Name = "Personal";
+                leftPet.UpgradeDefaultName();
+                Check(leftPet.Name == "Personal", "preserve custom name");
+                leftPet.Model = "vendor/" + new string('m', 150);
+                foreach (HpMode mode in Enum.GetValues(typeof(HpMode)))
+                {
+                    leftPet.Mode = mode;
+                    Check(host.MeterTitle(0).Contains(leftPet.Model) && host.MeterTitle(0).Contains(host.HpText(0))
+                        && !host.MeterTitle(1).Contains(leftPet.Model), "full per-side model across modes");
+                }
+            }
+            finally { leftPet.Mode = savedMode; leftPet.Name = savedName; leftPet.Model = savedModel; }
             using (var form = new ArenaForm(host))
             {
                 form.Show();

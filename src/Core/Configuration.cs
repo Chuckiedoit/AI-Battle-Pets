@@ -16,6 +16,12 @@ namespace BattlePets
 
     internal sealed class PetConfig
     {
+        internal const string Tidebell = "汐铃 Tidebell", Kilnkin = "陶栗 Kilnkin";
+        internal void UpgradeDefaultName()
+        {
+            if (ArtId == "tidebell" && (Name == "汐铃" || Name == "Tidebell")) Name = Tidebell;
+            if (ArtId == "kilnkin" && (Name == "陶栗" || Name == "Kilnkin")) Name = Kilnkin;
+        }
         public string Name { get; set; }
         public string ArtId { get; set; }
         public string Provider { get; set; }
@@ -89,7 +95,7 @@ namespace BattlePets
             {
                 string id = i == 0 ? "openai" : "deepseek";
                 pets[i] = new PetConfig {
-                    Name = i == 0 ? L.T("汐铃", "Tidebell") : L.T("陶栗", "Kilnkin"), ArtId = i == 0 ? "tidebell" : "kilnkin",
+                    Name = i == 0 ? PetConfig.Tidebell : PetConfig.Kilnkin, ArtId = i == 0 ? "tidebell" : "kilnkin",
                     Provider = id, Endpoint = providers.DefaultEndpoint(id), Model = providers.DefaultModel(id),
                     Prompt = L.T("请用简短、友好的语言回答问题。", "Give brief, friendly answers."), Mode = HpMode.Simulation, Manual = 100,
                     TokenLimit = 100000, RequestLimit = 100, Budget = 10, InputRate = 0, OutputRate = 0,

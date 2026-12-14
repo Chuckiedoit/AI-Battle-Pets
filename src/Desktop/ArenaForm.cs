@@ -206,8 +206,8 @@ namespace BattlePets
             dialog = true;
             try
             {
-                string left = host.Config.Pets[0].Name + "\n" + host.HpDetail(0);
-                string right = host.Config.Pets[1].Name + "\n" + host.HpDetail(1);
+                string left = host.MeterTitle(0) + "\n" + host.HpDetail(0);
+                string right = host.MeterTitle(1) + "\n" + host.HpDetail(1);
                 MessageBox.Show(this, left + "\n\n" + right, L.T("血量详情", "Health details"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             finally { dialog = false; }

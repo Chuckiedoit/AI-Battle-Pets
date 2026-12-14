@@ -94,7 +94,18 @@ namespace BattlePets
             {
                 int? n = Percent;
                 string mode = new[] { L.T("模拟", "Sim"), L.T("额度", "API"), "Token", L.T("请求", "Calls"), L.T("预算", "Cost"), L.T("手动", "HP"), L.T("周余", "Week") }[(int)Pet.Mode];
-                if (!n.HasValue) return mode + (Querying ? L.T("查询中", " checking") : L.T("不可用", " N/A"));
+                if (Pet.Mode == HpMode.Weekly)
+                {
+                    switch (Pet.WeeklyKind)
+                    {
+                        case WeeklySource.Muse: mode = "Muse"; break;
+                        case WeeklySource.Codex: mode = "Codex"; break;
+                        case WeeklySource.Claude: mode = "Claude"; break;
+                        case WeeklySource.Antigravity: mode = "AGY"; break;
+                        case WeeklySource.OpenRouter: mode = "OR"; break;
+                    }
+                }
+                if (!n.HasValue) return mode + (Querying ? " …" : L.T("不可用", " N/A"));
                 return mode + " " + n + "%";
             }
         }

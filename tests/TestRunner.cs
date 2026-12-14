@@ -247,7 +247,7 @@ namespace BattlePets
                 f.Show();
                 Application.DoEvents();
                 var left = f.Editors[0];
-                Check(f.Text.Contains("Settings") && left.PetName == "Tidebell", "English defaults");
+                Check(f.Text.Contains("Settings") && left.PetName == "汐铃 Tidebell", "bilingual defaults");
                 left.Mode.SelectedIndex = (int)HpMode.Weekly;
                 Check(left.Draft().WeekUsed == null, "no invented reading");
                 left.WeekReset.Value = DateTime.Now.AddDays(2);

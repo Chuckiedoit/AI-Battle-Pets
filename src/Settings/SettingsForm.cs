@@ -125,7 +125,7 @@ namespace BattlePets
         {
             string name = Editors[side].PetName;
             tabs[side].Text = (side == 0 ? L.T("01   左侧   ", "01   Left   ") : L.T("02   右侧   ", "02   Right   ")) +
-                               (name.Length > 8 ? name.Substring(0, 8) + "…" : name);
+                               (name.Length > 13 ? name.Substring(0, 13) + "…" : name);
         }
         internal void Switch(int selected)
         {

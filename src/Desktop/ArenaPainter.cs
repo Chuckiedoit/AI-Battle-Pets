@@ -76,6 +76,9 @@ namespace BattlePets
             GraphicsState state = g.Save();
             if (right) { g.TranslateTransform(Width, 0); g.ScaleTransform(-1, 1); }
             Color light = Accent[side], shade = Shadow[side];
+            Polygon(g, Ink, 22,54, 229,54, 216,81, 39,81, 22,65);
+            Polygon(g, shade, 26,57, 225,57, 214,78, 40,78, 26,64);
+            Polygon(g, RGB(0x24243d), 27,57, 223,57, 213,76, 41,76, 27,63);
             Polygon(g, Color.FromArgb(95, Ink), 2, 25, 13, 13, 255, 13, 254, 64, 21, 64, 2, 44);
             Polygon(g, Ink, 2, 21, 13, 9, 255, 9, 254, 60, 21, 60, 2, 40);
             Polygon(g, light, 5, 22, 14, 12, 254, 12, 254, 57, 22, 57, 5, 39);
@@ -100,9 +103,11 @@ namespace BattlePets
                 Polygon(g, Color.FromArgb(135, Color.White), x+18-fill, 40, x+18, 40, x+17, 42, x+17-fill, 42);
             }
             g.Restore(state);
-            Type(g, host.Config.Pets[side].Name, label, Paper, new Rectangle(right ? 390 : 31, 14, 91, 22),
+            var pet = host.Config.Pets[side];
+            Type(g, pet.Model, small, light, new Rectangle(right ? 299 : 39, 55, 174, 22), StringAlignment.Center);
+            Type(g, pet.Name, label, Paper, new Rectangle(right ? 377 : 31, 14, 104, 22),
                 right ? StringAlignment.Far : StringAlignment.Near);
-            Type(g, host.HpText(side), small, light, new Rectangle(right ? 294 : 122, 14, 96, 22),
+            Type(g, host.HpText(side), small, light, new Rectangle(right ? 294 : 135, 14, 83, 22),
                 right ? StringAlignment.Near : StringAlignment.Far);
         }
 
@@ -268,7 +273,7 @@ namespace BattlePets
             Pet(g, 1);
             Effects(g);
             if (gear) Badge(g, 308, 83, L.T("设置", "Settings"), Paper);
-            if (hovered >= 0) Badge(g, Head(hovered).X, 84, L.T("单击提问", "Click to ask"), Accent[hovered]);
+            if (hovered >= 0) Badge(g, Head(hovered).X, 95, L.T("单击提问", "Click to ask"), Accent[hovered]);
             string status = null;
             if (duel.Paused) status = L.T("已暂停", "Paused");
             else if (duel.State == Duel.Phase.Knockout) status = "K.O.";

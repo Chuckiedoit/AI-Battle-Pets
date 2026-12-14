@@ -31,6 +31,12 @@ try {
         $assets[$name] = git hash-object -- $name
         Test-BattlePetsGitExit
     }
+    # Reviewed renders from the previous UI. Only allow these exact files in past commits.
+    $oldPreviews = @{
+        'docs/images/battle.png' = 'c097295775b0b2373526203439ad3dca6e2bc29b'
+        'docs/images/bubble.png' = '76a6cccd9bbd76c0f42dfceb3ffcd2bdfb70e7db'
+        'docs/images/settings.png' = 'e5467ffdd0466a49c82e3ff7c28a2780db3a52fd'
+    }
     $commits = @(git rev-list --all)
     Test-BattlePetsGitExit
     if ($commits.Count -eq 0) { throw 'No Git history.' }
@@ -53,6 +59,7 @@ try {
             $path = $Matches[3]
             if ($path -match $forbidden) { throw 'Found a prohibited path in tracked history.' }
             if ($path -match '(^assets/|\.(png|wav|ico)$)') {
+                if ($revision -ne 'INDEX' -and $oldPreviews[$path] -eq $blob) { continue }
                 if (!$assets.ContainsKey($path) -or $assets[$path] -ne $blob) {
                     throw 'Review unapproved media in tracked history.'
                 }

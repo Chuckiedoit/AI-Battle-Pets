@@ -62,6 +62,7 @@ namespace BattlePets
                 right.WeeklyFile = claude;
                 host.Save(next,new string[2],none,none);
                 Check(host.HpPercent(0)==72 && host.HpPercent(1)==56 && host.HpDetail(0).Contains("Reset unknown"));
+                Check(host.HpText(0) == "Muse 72%" && host.HpText(1) == "Claude 56%");
                 File.WriteAllText(muse, "0");
                 host.RefreshQuota();
                 Check(host.HpPercent(0)==0 && host.HpPercent(1)==56);

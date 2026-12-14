@@ -125,7 +125,7 @@ namespace BattlePets
             rateIn = Ui.Number(right, L.T("每百万输入 Token 单价", "Input price per million tokens"), 80, 306, 108, 0, 1000000, current.InputRate, 5, .1m);
             rateOut = Ui.Number(right, L.T("每百万输出 Token 单价", "Output price per million tokens"), 268, 306, 108, 0, 1000000, current.OutputRate, 5, .1m);
             hpInfo = Ui.Label(right, "", 18, 339, 358, 62, true);
-            Ui.Label(right, L.T("当前  ·  ", "Current  ·  ") + host.HpText(index), 18, 403, 356, 23).ForeColor = Ui.Teal;
+            Ui.Label(right, host.HpText(index) + "  ·  " + current.Model, 18, 403, 356, 23).ForeColor = Ui.Teal;
             string detail = host.HpDetail(index);
             if (current.Mode == HpMode.Weekly && detail.Contains("\n"))
                 detail = detail.Substring(detail.IndexOf('\n') + 1);
