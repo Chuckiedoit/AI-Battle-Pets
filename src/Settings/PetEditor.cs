@@ -15,6 +15,10 @@ namespace BattlePets
         readonly TextBox nameBox, model, endpoint, key, prompt;
         readonly ComboBox provider, art;
         internal readonly ComboBox Mode;
+        internal readonly ComboBox WeekSource;
+        internal readonly NumericUpDown WeekUsed;
+        internal readonly DateTimePicker WeekReset;
+        readonly Label usedLabel, resetLabel;
         readonly ComboBox currency;
         readonly CheckBox remove, reset;
         readonly NumericUpDown manual, tokens, requests, budget, rateIn, rateOut, scale;
@@ -41,62 +45,76 @@ namespace BattlePets
             updating = true;
             var left = Ui.Put(this, new Panel { BackColor = Color.White }, 18, 16, 411, 466);
             var right = Ui.Put(this, new Panel { BackColor = Color.White }, 443, 16, 395, 466);
-            Ui.Label(left, "模型连接", 17, 12, 156, 30).Font = Ui.Heading;
-            Ui.Button(left, "导入插件", 293, 12, 99).Click += delegate { ImportPlugin(); };
-            Ui.Label(left, "服务商", 18, 55, 82);
-            provider = Ui.List(left, "服务商", 104, 54, 288);
+            Ui.Label(left, L.T("模型连接", "Connection"), 17, 12, 156, 30).Font = Ui.Heading;
+            Ui.Button(left, L.T("导入插件", "Add plugin"), 293, 12, 99).Click += delegate { ImportPlugin(); };
+            Ui.Label(left, L.T("服务商", "Provider"), 18, 55, 82);
+            provider = Ui.List(left, L.T("服务商", "Provider"), 104, 54, 288);
             serviceInfo = Ui.Label(left, "", 18, 82, 374, 25, true);
-            Ui.Label(left, "模型 ID", 18, 115, 82);
-            model = Ui.Input(left, "模型 ID", 104, 114, 288, 160);
-            Ui.Label(left, "基础地址", 18, 151, 82);
+            Ui.Label(left, L.T("模型 ID", "Model ID"), 18, 115, 82);
+            model = Ui.Input(left, L.T("模型 ID", "Model ID"), 104, 114, 288, 160);
+            Ui.Label(left, L.T("基础地址", "Base URL"), 18, 151, 82);
             endpoint = Ui.Input(left, "API Endpoint", 104, 150, 288, 512);
             Ui.Label(left, "API Key", 18, 187, 82);
             key = Ui.Input(left, "API Key", 104, 186, 288, 1024);
             key.UseSystemPasswordChar = true;
             keyInfo = Ui.Label(left, "", 18, 215, 267, 28, true);
-            remove = Ui.Check(left, "删除密钥", 295, 216, 103, false);
-            Ui.Label(left, "角色提示词", 18, 251, 250);
-            prompt = Ui.Input(left, "角色提示词", 18, 280, 374, 2048);
+            remove = Ui.Check(left, L.T("删除密钥", "Delete key"), 295, 216, 103, false);
+            Ui.Label(left, L.T("角色提示词", "Instructions"), 18, 251, 250);
+            prompt = Ui.Input(left, L.T("角色提示词", "Instructions"), 18, 280, 374, 2048);
             prompt.Multiline = true;
             prompt.ScrollBars = ScrollBars.Vertical;
             prompt.Height = 80;
             prompt.AcceptsReturn = true;
-            Ui.Label(left, "仅密钥存入 Windows 凭据管理器。提示词请勿包含机密。", 18, 365, 374, 26, true);
-            probe = Ui.Button(left, "测试连接", 18, 407, 104, 35);
+            Ui.Label(left, L.T("仅密钥存入 Windows 凭据管理器。提示词请勿包含机密。", "Keys use Windows Credential Manager. Keep prompts private."), 18, 365, 374, 26, true);
+            probe = Ui.Button(left, L.T("测试连接", "Test API"), 18, 407, 104, 35);
             probe.BackColor = Ui.Teal;
             probe.ForeColor = Color.White;
             probe.Click += delegate { Test(); };
-            status = Ui.Label(left, "发送一条测试消息，可能产生 API 费用。", 134, 394, 260, 62, true);
+            status = Ui.Label(left, L.T("发送一条测试消息，可能产生 API 费用。", "A short test message may incur API charges."), 134, 394, 260, 62, true);
 
-            Ui.Label(right, "角色外观", 17, 12, 150, 30).Font = Ui.Heading;
+            Ui.Label(right, L.T("角色外观", "Appearance"), 17, 12, 150, 30).Font = Ui.Heading;
             preview = Ui.Put(right, new PictureBox { BackColor = Ui.Pale }, 18, 52, 86, 86);
-            Ui.Label(right, "名称", 117, 53, 56);
-            nameBox = Ui.Input(right, "角色名称", 175, 52, 201, 20);
-            Ui.Label(right, "素材包", 117, 91, 58);
-            art = Ui.List(right, "角色素材包", 175, 90, 201);
-            Ui.Button(right, "导入角色包", 117, 128, 122).Click += delegate { ImportPack(false); };
-            Ui.Button(right, "用图片制作", 250, 128, 126).Click += delegate { ImportPack(true); };
+            Ui.Label(right, L.T("名称", "Name"), 117, 53, 56);
+            nameBox = Ui.Input(right, L.T("角色名称", "Pet name"), 175, 52, 201, 20);
+            Ui.Label(right, L.T("素材包", "Pack"), 117, 91, 58);
+            art = Ui.List(right, L.T("角色素材包", "Pet pack"), 175, 90, 201);
+            Ui.Button(right, L.T("导入角色包", "Import pack"), 117, 128, 122).Click += delegate { ImportPack(false); };
+            Ui.Button(right, L.T("用图片制作", "Create pack"), 250, 128, 126).Click += delegate { ImportPack(true); };
             Ui.Put(right, new Panel { BackColor = Ui.Pale }, 18, 176, 358, 2);
-            Ui.Label(right, "血量与计量", 17, 192, 160, 28).Font = Ui.Heading;
-            reset = Ui.Check(right, "保存时重置计数", 228, 193, 155, false);
-            Ui.Label(right, "显示模式", 18, 233, 90);
-            Mode = Ui.List(right, "血量模式", 112, 232, 264);
-            Mode.Items.AddRange(new[] { "模拟对战", "真实剩余额度", "Token 消耗", "API 请求次数", "自定义预算", "手动血量" });
+            Ui.Label(right, L.T("血量与计量", "Health meter"), 17, 192, 160, 28).Font = Ui.Heading;
+            reset = Ui.Check(right, L.T("保存时重置计数", "Reset on save"), 228, 193, 155, false);
+            Ui.Label(right, L.T("显示模式", "Mode"), 18, 233, 90);
+            Mode = Ui.List(right, L.T("血量模式", "Health mode"), 112, 232, 264);
+            Mode.Items.AddRange(new[] { L.T("模拟对战", "Simulated battle"), L.T("真实剩余额度", "API balance"), L.T("Token 消耗", "Token usage"), L.T("API 请求次数", "API requests"), L.T("自定义预算", "Custom budget"), L.T("手动血量", "Manual HP") });
+            Mode.Items.Add(L.T("每周订阅用量", "Weekly subscription usage"));
             amountTitle = Ui.Label(right, "", 18, 270, 92);
-            currency = Ui.List(right, "币种", 292, 269, 84);
+            WeekSource = Ui.List(right, L.T("用量来源", "Usage source"), 112, 269, 264);
+            WeekSource.Items.AddRange(new[] { L.T("手动记录订阅页读数", "Manual subscription reading"),
+                L.T("Codex · 本机登录账号", "Codex · signed-in local account") });
+            WeekSource.SelectedIndex = current.CodexWeekly ? 1 : 0;
+            usedLabel = Ui.Label(right, L.T("已用 (%)", "Used (%)"), 18, 302, 90);
+            WeekUsed = Ui.Number(right, "Used %", 112, 301, 264, 0, 100, current.WeekUsed ?? 0);
+            resetLabel = Ui.Label(right, L.T("重置时间", "Resets at"), 18, 334, 90);
+            WeekReset = Ui.Put(right, new DateTimePicker { Format = DateTimePickerFormat.Custom,
+                CustomFormat = "yyyy-MM-dd HH:mm", ShowCheckBox = true, Font = Ui.Body,
+                AccessibleName = "Reset (local time)" }, 112, 333, 264, 26);
+            WeekReset.Value = current.ResetUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(current.ResetUnix).LocalDateTime :
+                DateTime.Now.AddDays(7).AddMinutes(-1);
+            WeekReset.Checked = current.WeekUsed.HasValue;
+            currency = Ui.List(right, L.T("币种", "Currency"), 292, 269, 84);
             currency.Items.AddRange(new[] { "USD", "CNY" });
             currency.SelectedItem = current.Currency;
-            manual = Ui.Number(right, "手动血量", 112, 269, 264, 0, 100, current.Manual);
-            tokens = Ui.Number(right, "Token 上限", 112, 269, 264, 1, Int32.MaxValue, current.TokenLimit);
-            requests = Ui.Number(right, "请求次数上限", 112, 269, 264, 1, Int32.MaxValue, current.RequestLimit);
-            budget = Ui.Number(right, "预算上限", 112, 269, 170, .0001m, 100000000, current.Budget, 4);
-            scale = Ui.Number(right, "满格基准金额", 112, 269, 170, .0001m, 100000000, current.QuotaScale, 4);
-            priceIn = Ui.Label(right, "输入价", 18, 307, 60);
-            priceOut = Ui.Label(right, "输出价", 204, 307, 60);
-            rateIn = Ui.Number(right, "每百万输入 Token 单价", 80, 306, 108, 0, 1000000, current.InputRate, 5, .1m);
-            rateOut = Ui.Number(right, "每百万输出 Token 单价", 268, 306, 108, 0, 1000000, current.OutputRate, 5, .1m);
+            manual = Ui.Number(right, L.T("手动血量", "Manual HP"), 112, 269, 264, 0, 100, current.Manual);
+            tokens = Ui.Number(right, L.T("Token 上限", "Token cap"), 112, 269, 264, 1, Int32.MaxValue, current.TokenLimit);
+            requests = Ui.Number(right, L.T("请求次数上限", "Request limit"), 112, 269, 264, 1, Int32.MaxValue, current.RequestLimit);
+            budget = Ui.Number(right, L.T("预算上限", "Budget cap"), 112, 269, 170, .0001m, 100000000, current.Budget, 4);
+            scale = Ui.Number(right, L.T("满格基准金额", "Full bar amount"), 112, 269, 170, .0001m, 100000000, current.QuotaScale, 4);
+            priceIn = Ui.Label(right, L.T("输入价", "Input"), 18, 307, 60);
+            priceOut = Ui.Label(right, L.T("输出价", "Output"), 204, 307, 60);
+            rateIn = Ui.Number(right, L.T("每百万输入 Token 单价", "Input price per million tokens"), 80, 306, 108, 0, 1000000, current.InputRate, 5, .1m);
+            rateOut = Ui.Number(right, L.T("每百万输出 Token 单价", "Output price per million tokens"), 268, 306, 108, 0, 1000000, current.OutputRate, 5, .1m);
             hpInfo = Ui.Label(right, "", 18, 339, 358, 62, true);
-            Ui.Label(right, "当前  ·  " + host.HpText(index), 18, 403, 356, 23).ForeColor = Ui.Teal;
+            Ui.Label(right, L.T("当前  ·  ", "Current  ·  ") + host.HpText(index), 18, 403, 356, 23).ForeColor = Ui.Teal;
             Ui.Label(right, host.HpDetail(index), 18, 426, 358, 30, true);
 
             UpdateLists();
@@ -120,13 +138,14 @@ namespace BattlePets
             endpoint.TextChanged += delegate {
                 remove.Checked = false;
                 key.Clear();
-                status.Text = "地址已变更，请核实后重新测试。";
+                status.Text = L.T("地址已变更，请核实后重新测试。", "Address changed. Verify it and test again.");
                 RefreshHints();
             };
-            key.TextChanged += delegate { status.Text = "密钥已变更，请重新测试。"; };
-            model.TextChanged += delegate { if (!Busy) status.Text = "模型已变更，请重新测试。"; };
+            key.TextChanged += delegate { status.Text = L.T("密钥已变更，请重新测试。", "Key changed. Test again."); };
+            model.TextChanged += delegate { if (!Busy) status.Text = L.T("模型已变更，请重新测试。", "Model changed. Test again."); };
             remove.CheckedChanged += delegate { key.Clear(); RefreshHints(); };
             Mode.SelectedIndexChanged += delegate { RefreshHints(); };
+            WeekSource.SelectedIndexChanged += delegate { RefreshHints(); };
             art.SelectedIndexChanged += delegate { if (!updating) Preview(); };
             nameBox.TextChanged += delegate { if (NameChangedByUser != null) NameChangedByUser(); };
             Preview();
@@ -157,6 +176,9 @@ namespace BattlePets
             p.Endpoint = endpoint.Text.Trim();
             p.Prompt = prompt.Text;
             p.Mode = (HpMode)Mode.SelectedIndex;
+            p.CodexWeekly = WeekSource.SelectedIndex == 1;
+            p.WeekUsed = WeekReset.Checked && !p.CodexWeekly ? (int?)WeekUsed.Value : null;
+            p.ResetUnix = p.WeekUsed.HasValue ? new DateTimeOffset(WeekReset.Value).ToUnixTimeSeconds() : 0;
             p.Manual = (int)manual.Value;
             p.TokenLimit = (int)tokens.Value;
             p.RequestLimit = (int)requests.Value;
@@ -173,15 +195,15 @@ namespace BattlePets
             if (updating) return;
             var p = Draft();
             bool official = p.Endpoint.TrimEnd('/') == host.Providers.DefaultEndpoint(p.Provider).TrimEnd('/');
-            serviceInfo.Text = official ? host.Providers.Description(p.Provider) : "自定义地址 · 请确认运营方、计费方式与隐私政策。";
+            serviceInfo.Text = official ? host.Providers.Description(p.Provider) : L.T("自定义地址 · 请确认运营方、计费方式与隐私政策。", "Custom URL · Verify the operator, fees and privacy terms.");
             bool saved = current.CredentialId != null;
             remove.Enabled = saved && current.SameService(p);
             key.Enabled = !remove.Checked && p.Provider != "ollama";
-            keyInfo.Text = p.Provider == "ollama" ? "仅限回环地址，无需密钥。" :
-                remove.Checked ? "保存后删除原密钥。" :
-                !current.SameService(p) && saved ? "地址已变更，保存后删除旧密钥。" :
-                saved ? "留空保留原密钥，输入可替换。" :
-                host.Providers.NeedsKey(p) ? "填入该服务专用密钥后才能提问。" : "本机兼容服务可不填密钥。";
+            keyInfo.Text = p.Provider == "ollama" ? L.T("仅限回环地址，无需密钥。", "Loopback only. No key needed.") :
+                remove.Checked ? L.T("保存后删除原密钥。", "Saving removes the previous key.") :
+                !current.SameService(p) && saved ? L.T("地址已变更，保存后删除旧密钥。", "Saving drops the old endpoint key.") :
+                saved ? L.T("留空保留原密钥，输入可替换。", "Leave blank to keep the saved key.") :
+                host.Providers.NeedsKey(p) ? L.T("填入该服务专用密钥后才能提问。", "Enter a separate key for this service.") : L.T("本机兼容服务可不填密钥。", "Key optional for local compatible APIs.");
             HpMode m = p.Mode;
             manual.Visible = m == HpMode.Manual;
             tokens.Visible = m == HpMode.Tokens;
@@ -189,20 +211,36 @@ namespace BattlePets
             scale.Visible = m == HpMode.Quota;
             budget.Visible = rateIn.Visible = rateOut.Visible = priceIn.Visible = priceOut.Visible = m == HpMode.Budget;
             currency.Visible = m == HpMode.Quota || m == HpMode.Budget;
-            amountTitle.Text = new[] { "", "满格金额", "Token 上限", "次数上限", "总预算", "血量 (%)" }[(int)m];
+            WeekSource.Visible = m == HpMode.Weekly;
+            usedLabel.Visible = resetLabel.Visible = WeekReset.Visible = WeekUsed.Visible =
+                m == HpMode.Weekly && !p.CodexWeekly;
+            if (m == HpMode.Weekly)
+            {
+                amountTitle.Text = L.T("来源", "Source");
+                hpInfo.Top = p.CodexWeekly ? 305 : 362;
+                hpInfo.Height = 400 - hpInfo.Top;
+                hpInfo.TextAlign = ContentAlignment.TopLeft;
+                hpInfo.Text = p.CodexWeekly
+                    ? L.T("保存后右键「刷新用量」，读取本机 Codex CLI 登录账号的 7 天窗口。与角色 API Key 无关。两侧选择此项会共用同一订阅读数。",
+                        "Save, then right-click → Refresh usage. Both pets share the local Codex CLI account. The pet API key is separate. Only a 7-day window is accepted.")
+                    : L.T("按订阅页填已用比例，勾选本地重置时间才启用。血条显示剩余比例，到期后需重新记录。",
+                        "Check the local reset time to apply. HP shows the remaining share. Update after reset.");
+                return;
+            }
+            amountTitle.Text = new[] { "", L.T("满格金额", "Full bar"), L.T("Token 上限", "Token cap"), L.T("次数上限", "Call limit"), L.T("总预算", "Budget"), L.T("血量 (%)", "HP (%)") }[(int)m];
             hpInfo.Top = m == HpMode.Simulation ? 272 : m == HpMode.Budget ? 335 : 300;
             hpInfo.Height = 400 - hpInfo.Top;
             hpInfo.TextAlign = ContentAlignment.TopLeft;
             hpInfo.Text = new[] {
-                "离线对战。命中时扣除模拟血量，击倒后下一场自动回满。\n\n单击提问，双击开战，连续点击加速。拖动血条或角色可移动。",
+                L.T("离线对战。命中时扣除模拟血量，击倒后下一场自动回满。\n\n单击提问，双击开战，连续点击加速。拖动血条或角色可移动。", "Offline battle. A hit reduces simulated HP. The next match after a knockout restores it.\n\nClick to ask. Double-click to battle. Tap repeatedly to speed up. Drag a pet or bar to move."),
                 host.Providers.HasQuota(p)
-                    ? (p.Provider == "openrouter" ? "读取密钥的剩余限额（USD），未设上限时不可用。" : "读取官方 API 单币种余额，币种须与接口返回一致。")
-                       + "\n满格金额由你设定。保存后右键刷新，5 分钟后过期。"
-                    : "额度不可用。此服务或地址缺少已支持的官方查询接口。不会读取订阅用量，也不会估算余额。",
-                "统计本机成功回复的输入和输出 Token。缺失统计时显示不可用。切换模型或密钥会切换计数。",
-                "统计本机发出的提问尝试，包括失败和取消的请求。连接测试和查询余额单独处理。",
-                "单价单位为每百万 Token。按当前单价重算本地估算值，不含阶梯折扣。达到预算不会阻止继续调用。",
-                "手动设置 0 至 100 的百分比。对战与提问均不会改变该数值。"
+                    ? (p.Provider == "openrouter" ? L.T("读取密钥的剩余限额（USD），未设上限时不可用。", "Shows remaining USD on a capped key only.") : L.T("读取官方 API 单币种余额，币种须与接口返回一致。", "Match the currency to the official API balance."))
+                       + L.T("\n满格金额由你设定。保存后右键刷新，5 分钟后过期。", "\nSet the amount for a full bar. Refresh via the menu after saving. Expires after 5 minutes.")
+                    : L.T("额度不可用。此服务或地址缺少已支持的官方查询接口。不会读取订阅用量，也不会估算余额。", "No supported balance API at this address. Subscription data and estimated balances are excluded."),
+                L.T("统计本机成功回复的输入和输出 Token。缺失统计时显示不可用。切换模型或密钥会切换计数。", "Counts reported input and output tokens for successful replies. Each model and key has separate totals."),
+                L.T("统计本机发出的提问尝试，包括失败和取消的请求。连接测试和查询余额单独处理。", "Counts local question attempts including failed and canceled calls. Excludes tests and balance requests."),
+                L.T("单价单位为每百万 Token。按当前单价重算本地估算值，不含阶梯折扣。达到预算不会阻止继续调用。", "Prices per million tokens. Estimates use current rates. Reaching the budget does not block calls."),
+                L.T("手动设置 0 至 100 的百分比。对战与提问均不会改变该数值。", "Set any value from 0 to 100. Battles and questions leave it unchanged.")
             }[(int)m];
         }
 
@@ -244,7 +282,7 @@ namespace BattlePets
                 }
                 else
                 {
-                    using (var picker = new OpenFileDialog { Title = "选择自有或已获授权的角色包", Filter = "角色清单|pet.json" })
+                    using (var picker = new OpenFileDialog { Title = L.T("选择自有或已获授权的角色包", "Choose a pet pack you have permission to use"), Filter = L.T("角色清单|pet.json", "Pet manifest|pet.json") })
                     {
                         if (picker.ShowDialog(this) != DialogResult.OK) return;
                         id = host.Library.Import(picker.FileName);
@@ -261,7 +299,7 @@ namespace BattlePets
             if (Busy) return;
             try
             {
-                using (var picker = new OpenFileDialog { Filter = "声明式插件|*.json", Title = "导入服务商定义" })
+                using (var picker = new OpenFileDialog { Filter = L.T("声明式插件|*.json", "Declarative plugin|*.json"), Title = L.T("导入服务商定义", "Import provider definition") })
                 {
                     if (picker.ShowDialog(this) != DialogResult.OK) return;
                     host.Providers.Import(picker.FileName);
@@ -281,17 +319,17 @@ namespace BattlePets
                 p.Prompt = "";
                 host.Providers.Validate(p);
                 string secret = host.KeyFor(side, p, Secret, RemoveKey);
-                if (host.Providers.NeedsKey(p) && secret.Length == 0) throw new UserError("请先填写 API Key。");
-                if (MessageBox.Show(this, "向以下地址发送单条测试消息，可能计费。测试不计入本地血量。\n\n" +
-                    p.Endpoint + "\n" + p.Model + "\n\n仅发送认证信息和测试文本，不发送角色提示词或对话历史。",
-                    "测试连接", MessageBoxButtons.OKCancel, MessageBoxIcon.Information,
+                if (host.Providers.NeedsKey(p) && secret.Length == 0) throw new UserError(L.T("请先填写 API Key。", "Enter an API key first."));
+                if (MessageBox.Show(this, L.T("向以下地址发送单条测试消息，可能计费。测试不计入本地血量。\n\n", "Send one test message to this address? Charges may apply. Tests do not affect local HP.\n\n") +
+                    p.Endpoint + "\n" + p.Model + L.T("\n\n仅发送认证信息和测试文本，不发送角色提示词或对话历史。", "\n\nOnly authentication and test parameters are sent. No instructions or history."),
+                    L.T("测试连接", "Test API"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
                 pending = new CancellationTokenSource();
                 provider.Enabled = endpoint.Enabled = model.Enabled = key.Enabled = remove.Enabled = false;
-                probe.Text = "取消测试";
-                status.Text = "正在等待模型响应…";
+                probe.Text = L.T("取消测试", "Cancel test");
+                status.Text = L.T("正在等待模型响应…", "Waiting for model…");
                 await host.Providers.AskAsync(p, secret, "Reply with OK.", pending.Token);
-                if (!IsDisposed) status.Text = "连接成功  ·  " + p.Model;
+                if (!IsDisposed) status.Text = L.T("连接成功  ·  ", "Connected  ·  ") + p.Model;
             }
             catch (Exception ex) { if (!IsDisposed) status.Text = UserError.Safe(ex); }
             finally
@@ -300,7 +338,7 @@ namespace BattlePets
                 pending = null;
                 if (!IsDisposed)
                 {
-                    probe.Text = "测试连接";
+                    probe.Text = L.T("测试连接", "Test API");
                     provider.Enabled = endpoint.Enabled = model.Enabled = true;
                     RefreshHints();
                 }

@@ -45,12 +45,16 @@ See [config.example.json](../examples/config.example.json). The sample omits cre
 | `Name`, `ArtId`, `Prompt` | Up to 20 name characters, a local pack ID and up to 2,048 prompt characters |
 | `Provider`, `Endpoint`, `Model` | Registry ID, base URL and model ID. See [provider guide](PROVIDERS.md) |
 | `CredentialId` | Internal random identifier. Omit it when creating an example |
-| `Mode` | 0 simulation, 1 balance, 2 tokens, 3 requests, 4 budget, 5 manual |
+| `Mode` | 0 simulation, 1 balance, 2 tokens, 3 requests, 4 budget, 5 manual, 6 weekly subscription |
 | `Manual`, `TokenLimit`, `RequestLimit` | Fixed HP 0–100, positive token allowance and positive question allowance |
 | `Budget`, `InputRate`, `OutputRate` | Positive budget and independent nonnegative prices per million tokens. At least one rate must be positive in budget mode |
 | `QuotaScale`, `Currency` | User-selected full bar amount and unit USD or CNY. Currency conversion is never performed |
 
 For consumption meters, remaining percentage is the ceiling of `100 × (limit − used) / limit` clamped to 0–100. A supported balance uses `100 × remaining / QuotaScale` with the same rounding. The underlying amount appears in the details menu. A zero measurement is distinct from missing, expired, ambiguous or unsupported data.
+
+### Optional settings in 0.2
+
+The root English flag selects the UI language. Legacy profiles default to Chinese. A fresh installation follows Windows UI culture (Chinese or English). Changing languages reloads the overlay. Per pet, CodexWeekly selects the local Codex client, otherwise WeekUsed and ResetUnix store a manual percentage and UTC reset timestamp in seconds. Live readings are memory-only. The local CLI bridge is separate from HTTP provider adapters.
 
 ## Verification
 

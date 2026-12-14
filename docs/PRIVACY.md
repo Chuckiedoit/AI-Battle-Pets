@@ -12,6 +12,12 @@ Startup, idle animations, combat, pack import and saving settings require no net
 
 An API key must reach the chosen provider to authenticate a remote request. No credentials, conversations or balance records go to this project's authors. Answers are displayed as plain text. Remote services may retain submitted data, bill canceled requests or route messages onward. Only use endpoints you trust. HTTPS is required outside supported loopback addresses. Locally installed servers can relay traffic independently of the desktop program. See [provider behavior](PROVIDERS.md).
 
+## Weekly subscription mode
+
+Manual entries persist locally in plain settings as a percentage and reset time. A Codex refresh explicitly starts the signed client under %LOCALAPPDATA%\OpenAI\Codex\bin with analytics disabled for that invocation. It issues initialize and account/rateLimits/read over standard I/O. The client manages its own login and contacts its service. The app never reads credential files or passes pet keys to the CLI. Two pets using this source share the same Codex account. Live readings expire in memory.
+
+手动记录的已用比例和重置时间保存在本机配置中。Codex 来源仅在主动刷新时启动本机签名客户端，由其使用自己的登录状态查询周用量。不会读取登录文件或传递角色密钥。实时读数仅在内存中保留。
+
 ## Storage and removal
 
 - The application uses [Windows Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew) generic credentials under `AI-Battle-Pets/`, scoped to the Windows user and local machine. Targets include the pet slot, a random identifier and a hash of the provider and exact base URL. Keys are transient strings in process memory. The vault does not isolate secrets from malicious code already running as that Windows user.

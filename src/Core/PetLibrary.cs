@@ -42,14 +42,14 @@ namespace BattlePets
                                 action == "hurt" ? pack.hurt : pack.down;
                     if (files == null && action != "idle") { clips[action] = clips["idle"]; continue; }
                     if (files == null || files.Length < 1 || files.Length > 12)
-                        throw new UserError("每个动作应包含 1 至 12 帧。");
+                        throw new UserError(L.T("每个动作应包含 1 至 12 帧。", "Each action needs 1–12 frames."));
                     var images = new List<Image>();
                     foreach (var file in files)
                     {
                         PetLibrary.FileName(file, ".png");
                         var image = MediaCheck.Png(read(file));
                         frames.Add(image);
-                        if (image.Size != frames[0].Size) throw new UserError("同一角色的图片尺寸需一致。");
+                        if (image.Size != frames[0].Size) throw new UserError(L.T("同一角色的图片尺寸需一致。", "All images must be the same size."));
                         images.Add(image);
                     }
                     clips[action] = images.ToArray();
@@ -112,7 +112,7 @@ namespace BattlePets
         {
             if (name == null || !Regex.IsMatch(name, @"\A[A-Za-z0-9_-]{1,48}" + Regex.Escape(suffix) + @"\z")
                 || Reserved(Path.GetFileNameWithoutExtension(name)))
-                throw new UserError("素材使用简单文件名，仅支持同目录 PNG 和 WAV。");
+                throw new UserError(L.T("素材使用简单文件名，仅支持同目录 PNG 和 WAV。", "Use simple PNG and WAV filenames in one folder."));
         }
         public string[] Ids
         {
@@ -126,13 +126,13 @@ namespace BattlePets
         static void LocalDirectory(string path)
         {
             if (!Regex.IsMatch(path, @"\A[A-Za-z]:\\") || new DriveInfo(path.Substring(0, 1)).DriveType == DriveType.Network)
-                throw new UserError("请先将素材包解压到本机目录。");
+                throw new UserError(L.T("请先将素材包解压到本机目录。", "Extract the pack to a local folder."));
             // Check ancestors first so a nested junction cannot lead a later check off disk.
             var chain = new Stack<DirectoryInfo>();
             for (var info = new DirectoryInfo(path); info != null; info = info.Parent) chain.Push(info);
             foreach (var info in chain)
                 if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
-                    throw new UserError("不接受链接目录。");
+                    throw new UserError(L.T("不接受链接目录。", "Linked folders are blocked."));
         }
 
         static Pack Manifest(string folder)
@@ -148,7 +148,7 @@ namespace BattlePets
             if (pack == null || !IsId(pack.id) || String.IsNullOrWhiteSpace(pack.name) || pack.name.Length > 40
                 || String.IsNullOrWhiteSpace(pack.author) || String.IsNullOrWhiteSpace(pack.license)
                 || pack.author.Length > 200 || pack.license.Length > 250 || pack.fps < 1 || pack.fps > 24)
-                throw new UserError("请检查 pet.json 的 ID、名称、作者、授权声明和帧率。");
+                throw new UserError(L.T("请检查 pet.json 的 ID、名称、作者、授权声明和帧率。", "Check pack ID, name, author, license and FPS."));
         }
 
         static byte[] Bytes(string folder, string file)
@@ -158,11 +158,11 @@ namespace BattlePets
 
         public PetArt Load(string id)
         {
-            if (!IsId(id)) throw new UserError("角色素材 ID 无效。");
+            if (!IsId(id)) throw new UserError(L.T("角色素材 ID 无效。", "Invalid pack ID."));
             string folder = Path.Combine(bundled, id);
             if (!Directory.Exists(folder)) folder = Path.Combine(personal, id);
             var pack = Manifest(folder);
-            if (id != pack.id) throw new UserError("素材目录与 ID 不一致。");
+            if (id != pack.id) throw new UserError(L.T("素材目录与 ID 不一致。", "Pack ID and folder do not match."));
             return new PetArt(pack, file => Bytes(folder, file));
         }
 
@@ -171,7 +171,7 @@ namespace BattlePets
             path = Path.GetFullPath(path);
             string folder = Path.GetDirectoryName(path);
             if (!String.Equals(Path.GetFileName(path), "pet.json", StringComparison.OrdinalIgnoreCase))
-                throw new UserError("请选择角色包内的 pet.json。");
+                throw new UserError(L.T("请选择角色包内的 pet.json。", "Select pet.json in the pack folder."));
             var pack = Manifest(folder);
             return Install(pack, file => Bytes(folder, file));
         }
@@ -183,7 +183,7 @@ namespace BattlePets
                 || path.IndexOf(':', 2) >= 0 || (suffix != ".png" && suffix != ".wav")
                 || !String.Equals(Path.GetExtension(path), suffix, StringComparison.OrdinalIgnoreCase)
                 || Reserved(Path.GetFileName(path).Split('.')[0].TrimEnd()))
-                throw new UserError("请从本机目录选择 PNG 图片或 WAV 音效。");
+                throw new UserError(L.T("请从本机目录选择 PNG 图片或 WAV 音效。", "Choose local PNG or WAV files."));
             path = Path.GetFullPath(path);
             LocalDirectory(Path.GetDirectoryName(path));
             return LocalFile.Limited(path, suffix == ".wav" ? 200000 : 131072);
@@ -192,7 +192,7 @@ namespace BattlePets
         internal static string[] OrderedFrames(string[] paths)
         {
             if (paths == null || paths.Length < 1 || paths.Length > 12)
-                throw new UserError("每个动作请选择 1 至 12 张 PNG 图片。");
+                throw new UserError(L.T("每个动作请选择 1 至 12 张 PNG 图片。", "Select 1–12 PNGs per action."));
             return paths.OrderBy(p => Path.GetFileName(p), StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
@@ -213,7 +213,7 @@ namespace BattlePets
             string[][] frames, string sound)
         {
             if (frames == null || frames.Length != 4 || frames[0] == null)
-                throw new UserError("请至少选择一张待机图片。");
+                throw new UserError(L.T("请至少选择一张待机图片。", "Select at least one idle image."));
             var sources = new Dictionary<string, string>();
             var pack = new Pack {
                 id = id, name = name, author = author, license = license, fps = fps,
@@ -231,7 +231,7 @@ namespace BattlePets
 
         string Install(Pack pack, Func<string, byte[]> read)
         {
-            if (Ids.Contains(pack.id)) throw new UserError("此 ID 已存在，请换用其他素材包 ID。");
+            if (Ids.Contains(pack.id)) throw new UserError(L.T("此 ID 已存在，请换用其他素材包 ID。", "Pack ID already exists."));
             LocalDirectory(personal);
             var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
             using (new PetArt(pack, delegate(string name) {
@@ -272,7 +272,7 @@ namespace BattlePets
             if (b.Length < 57 || Big(b,0) != 0x89504e47 || Big(b,4) != 0x0d0a1a0a
                 || Big(b,8) != 13 || Big(b,12) != 0x49484452 || Big(b,16) < 1 || Big(b,16) > 128
                 || Big(b,16) != Big(b,20) || b[24] != 8 || b[25] != 6 || b[26]+b[27]+b[28] != 0)
-                throw new UserError("仅允许 1–128 像素的正方形 8 位 RGBA 非交错 PNG。");
+                throw new UserError(L.T("仅允许 1–128 像素的正方形 8 位 RGBA 非交错 PNG。", "Use square 1–128 px non-interlaced RGBA PNGs, 8 bits per channel."));
             using (var clean = new MemoryStream())
             {
                 clean.Write(b, 0, 33);
@@ -287,12 +287,12 @@ namespace BattlePets
                     if (kind == "IDAT") data = true;
                     else if (kind == "IEND" && size == 0) end = true;
                     else if (kind != "gAMA" && kind != "pHYs" && kind != "sRGB" && kind != "cHRM")
-                        throw new UserError("请导出无附加元数据的静态 PNG。");
+                        throw new UserError(L.T("请导出无附加元数据的静态 PNG。", "Export static PNGs without metadata."));
                     if (kind == "IDAT" || end) clean.Write(b, pos, count);
                     pos += count;
                     if (end) break;
                 }
-                if (!end || !data || pos != b.Length) throw new UserError("PNG 数据不完整。");
+                if (!end || !data || pos != b.Length) throw new UserError(L.T("PNG 数据不完整。", "Incomplete PNG."));
                 clean.Position = 0;
                 using (var image = Image.FromStream(clean, false, true)) return new Bitmap(image);
             }
@@ -306,10 +306,10 @@ namespace BattlePets
                 || BitConverter.ToInt16(b,20) != 1 || BitConverter.ToInt16(b,22) != 1
                 || BitConverter.ToInt16(b,32) != 2 || BitConverter.ToInt16(b,34) != 16
                 || BitConverter.ToInt32(b,40) != b.Length - 44 || b.Length % 2 != 0)
-                throw new UserError("音效需为标准 44 字节头、16 位单声道 PCM WAV。");
+                throw new UserError(L.T("音效需为标准 44 字节头、16 位单声道 PCM WAV。", "Use a mono 16-bit PCM WAV with a standard 44-byte header."));
             int rate = BitConverter.ToInt32(b,24);
             if (rate < 8000 || rate > 48000 || BitConverter.ToInt32(b,28) != rate*2 || b.Length-44 > rate*4)
-                throw new UserError("音效最长 2 秒，采样率为 8–48 kHz。");
+                throw new UserError(L.T("音效最长 2 秒，采样率为 8–48 kHz。", "Use 8–48 kHz audio up to 2 seconds."));
         }
     }
 }

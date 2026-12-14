@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Character packs](docs/ART.md) · [Provider development](docs/PROVIDERS.md) · [Privacy](docs/PRIVACY.md)
 
-Tidebell and Kilnkin live on your Windows desktop. Let them spar offline, ask either one a question or turn the two health bars into independent usage meters. This preview has a Simplified Chinese interface. The English instructions below include the labels you will see.
+Tidebell and Kilnkin live on your Windows desktop. Let them spar offline, ask either one a question or turn the two health bars into independent usage meters. Choose English or 简体中文 in the top bar of Settings and click Save both. A language change reloads the overlay and clears temporary drafts. Names and prompts remain editable in either language.
 
 ![Tidebell and Kilnkin in a simulated duel](docs/images/battle.png)
 
@@ -41,8 +41,15 @@ Choose OpenAI, Anthropic, Google Gemini, DeepSeek, xAI, OpenRouter, local Ollama
 | API 请求次数 · Requests | Local allowance for question attempts, including attempts that fail or are canceled after dispatch |
 | 自定义预算 · Budget | Local estimate using your rates per million input and output tokens |
 | 手动血量 · Manual | A fixed percentage from 0 to 100 |
+| 每周订阅用量 · Weekly subscription usage | HP is the remaining percentage for the selected subscription week |
 
-**不可用** means unavailable. A missing reading never substitutes a fictional balance. In balance mode, use **刷新真实额度** after saving. Successful replies also trigger a refresh. Readings expire after five minutes. **查看血量详情** shows the amount and time where available. Local meters are informational. They cannot block spending or track other clients. Tests and balance calls are outside the local counters.
+### Weekly subscription usage
+
+Select **Mode → Weekly subscription usage** on either side. For a **Manual subscription reading**, enter the percentage already used, tick the reset time and set it to the actual local reset shown by the subscription service. A 31% reading leaves 69% HP. A reset outside the next seven days or an unchecked time gives N/A. No automatic refill or background polling.
+
+For **Codex**, save and right-click **Refresh usage**. The app calls the signed Windows Codex client for its signed-in account and reads only the [official rate limit window](https://developers.openai.com/codex/app-server/). Both sides share that account when selected, independently of API credentials. Check **Health details** for used, remaining and reset time. Readings expire after five minutes or at reset. This requires the supported desktop installation and an explicit seven-day window. Other subscriptions use manual readings.
+
+**不可用** means unavailable. A missing reading never substitutes a fictional balance. In balance mode, use **刷新用量 / Refresh usage** after saving. Successful replies also trigger a refresh. Readings expire after five minutes. **查看血量详情** shows the amount and time where available. Local meters are informational. They cannot block spending or track other clients. Tests and balance calls are outside the local counters.
 
 **导入角色包** reads a local `pet.json`, or use **用图片制作** to build a pack with your own PNG frames and optional WAV sound. Import only media you have permission to use. Imported files remain local.
 

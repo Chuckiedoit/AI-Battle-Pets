@@ -52,9 +52,9 @@ namespace BattlePets
             scene = new ArenaPainter(host, duel);
             surface = new OverlaySurface(Width, Height);
 
-            menu.Items.Add("设置…", null, delegate { Edit(); });
-            menu.Items.Add("开打 / 加速", null, delegate { Burst(-1); });
-            pause = menu.Items.Add("暂停", null, delegate { duel.Paused = !duel.Paused; });
+            menu.Items.Add(L.T("设置…", "Settings…"), null, delegate { Edit(); });
+            menu.Items.Add(L.T("开打 / 加速", "Battle / Speed up"), null, delegate { Burst(-1); });
+            pause = menu.Items.Add(L.T("暂停", "Pause"), null, delegate { duel.Paused = !duel.Paused; });
             menu.Items.Add(new ToolStripSeparator());
             for (int i = 0; i < 2; i++)
             {
@@ -63,26 +63,26 @@ namespace BattlePets
                 ask[i].Click += delegate { Ask(side); };
                 menu.Items.Add(ask[i]);
             }
-            menu.Items.Add("查看血量详情…", null, delegate { Details(); });
-            menu.Items.Add("刷新真实额度", null, delegate { host.RefreshQuota(); });
+            menu.Items.Add(L.T("查看血量详情…", "Health details…"), null, delegate { Details(); });
+            menu.Items.Add(L.T("刷新用量", "Refresh usage"), null, delegate { host.RefreshQuota(); });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("移回屏幕右下角", null, delegate { MoveHome(); RestorePets(); });
-            toggle = menu.Items.Add("隐藏到托盘", null, delegate {
+            menu.Items.Add(L.T("移回屏幕右下角", "Move to bottom right"), null, delegate { MoveHome(); RestorePets(); });
+            toggle = menu.Items.Add(L.T("隐藏到托盘", "Hide to tray"), null, delegate {
                 if (hidden) RestorePets(); else HidePets();
             });
-            menu.Items.Add("退出", null, delegate { Close(); });
+            menu.Items.Add(L.T("退出", "Exit"), null, delegate { Close(); });
             menu.Opening += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
                 if (dialog) { e.Cancel = true; return; }
                 pending = -1;
-                pause.Text = duel.Paused ? "继续" : "暂停";
-                toggle.Text = hidden ? "显示桌宠" : "隐藏到托盘";
+                pause.Text = duel.Paused ? L.T("继续", "Resume") : L.T("暂停", "Pause");
+                toggle.Text = hidden ? L.T("显示桌宠", "Show pets") : L.T("隐藏到托盘", "Hide to tray");
                 for (int i = 0; i < 2; i++)
-                    ask[i].Text = "问 " + host.Config.Pets[i].Name.Replace("&", "&&") + "…";
+                    ask[i].Text = L.T("问 ", "Ask ") + host.Config.Pets[i].Name.Replace("&", "&&") + "…";
                 ask[0].ShortcutKeyDisplayString = shortcut ? "Alt+Space" : "";
             };
             ContextMenuStrip = menu;
             tray.ContextMenuStrip = menu;
-            tray.Text = "AI Battle Pets · 双击显示桌宠";
+            tray.Text = L.T("AI Battle Pets · 双击显示桌宠", "AI Battle Pets · Double-click to show");
             trayArt = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             tray.Icon = trayArt ?? SystemIcons.Application;
             tray.MouseDoubleClick += delegate(object sender, MouseEventArgs e) {
@@ -208,7 +208,7 @@ namespace BattlePets
             {
                 string left = host.Config.Pets[0].Name + "\n" + host.HpDetail(0);
                 string right = host.Config.Pets[1].Name + "\n" + host.HpDetail(1);
-                MessageBox.Show(this, left + "\n\n" + right, "血量详情", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, left + "\n\n" + right, L.T("血量详情", "Health details"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             finally { dialog = false; }
         }

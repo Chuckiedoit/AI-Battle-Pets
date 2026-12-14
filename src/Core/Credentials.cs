@@ -35,7 +35,7 @@ namespace BattlePets
         public static void Check(string secret)
         {
             if (!String.IsNullOrEmpty(secret) && (secret.Length > 1024 || secret.Any(c => c < 33 || c > 126)))
-                throw new UserError("密钥含空格、换行或无效字符，或超过 1024 字符。");
+                throw new UserError(L.T("密钥含空格、换行或无效字符，或超过 1024 字符。", "Keys must be at most 1,024 printable ASCII characters without spaces."));
         }
 
         public string Get(int side, PetConfig pet)
@@ -73,7 +73,7 @@ namespace BattlePets
             }
             catch
             {
-                if (!RemoveAll(staged)) throw new UserError("写入失败。请在 Windows 凭据管理器检查 AI-Battle-Pets 残留项。");
+                if (!RemoveAll(staged)) throw new UserError(L.T("写入失败。请在 Windows 凭据管理器检查 AI-Battle-Pets 残留项。", "Save failed. Check Windows Credential Manager for leftover AI-Battle-Pets entries."));
                 throw;
             }
             return RemoveAll(retired);
@@ -112,7 +112,7 @@ namespace BattlePets
 
         static UserError Failure()
         {
-            return new UserError("Windows 凭据管理器不可用或拒绝访问。请检查当前登录会话。");
+            return new UserError(L.T("Windows 凭据管理器不可用或拒绝访问。请检查当前登录会话。", "Windows Credential Manager unavailable or access denied."));
         }
         public string Read(string target)
         {

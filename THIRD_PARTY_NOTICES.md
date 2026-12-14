@@ -2,9 +2,11 @@
 
 ## Runtime
 
-The portable program targets Windows x64 and the installed Microsoft .NET Framework 4.8 runtime. The build references the system libraries mscorlib, System, System.Core, System.Drawing, System.Windows.Forms, System.Net.Http, System.Web.Extensions and System.Xml. Platform calls use Windows components such as User32, GDI32, Kernel32 and Advapi32. The user supplies the OS and runtime under Microsoft's applicable terms. No redistributable runtime, provider SDK, NuGet binary, JavaScript dependency or native third-party DLL is bundled.
+The portable program targets Windows x64 and the installed Microsoft .NET Framework 4.8 runtime. The build references the system libraries mscorlib, System, System.Core, System.Drawing, System.Windows.Forms, System.Net.Http, System.Web.Extensions and System.Xml. Platform calls use Windows components such as User32, GDI32, Kernel32, WinTrust and Advapi32. The user supplies the OS and runtime under Microsoft's applicable terms. No redistributable runtime, provider SDK, NuGet binary, JavaScript dependency or native third-party DLL is bundled.
 
 The interface requests installed Microsoft YaHei UI and Segoe UI fonts and can use Windows fallback fonts. No font file is copied. See [Microsoft's Windows font redistribution FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq). Rendered previews use the system fonts already present on the test machine.
+
+The optional weekly reading uses a separately installed, signed OpenAI Codex Windows client under its own terms. No CLI binary or account data is bundled.
 
 ## Development and CI
 

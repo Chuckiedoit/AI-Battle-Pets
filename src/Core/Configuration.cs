@@ -7,7 +7,12 @@ using System.Web.Script.Serialization;
 
 namespace BattlePets
 {
-    internal enum HpMode { Simulation, Quota, Tokens, Requests, Budget, Manual }
+    internal static class L
+    {
+        internal static bool English;
+        internal static string T(string zh, string en) { return English ? en : zh; }
+    }
+    internal enum HpMode { Simulation, Quota, Tokens, Requests, Budget, Manual, Weekly }
 
     internal sealed class PetConfig
     {
@@ -20,6 +25,9 @@ namespace BattlePets
         public string CredentialId { get; set; }
         public HpMode Mode { get; set; }
         public int Manual { get; set; }
+        public bool CodexWeekly { get; set; }
+        public int? WeekUsed { get; set; }
+        public long ResetUnix { get; set; }
         public int TokenLimit { get; set; }
         public int RequestLimit { get; set; }
         public decimal Budget { get; set; }
@@ -38,16 +46,18 @@ namespace BattlePets
         {
             if (String.IsNullOrWhiteSpace(Name) || Name.Length > 20 || Name.Any(Char.IsControl)
                 || !PetLibrary.IsId(ArtId) || !Enum.IsDefined(typeof(HpMode), Mode))
-                throw new UserError("请检查角色名、素材和血量模式。");
+                throw new UserError(L.T("请检查角色名、素材和血量模式。", "Check name, pack and health mode."));
             Guid guid;
             if (CredentialId != null && !Guid.TryParseExact(CredentialId, "N", out guid))
-                throw new UserError("凭证引用无效。");
+                throw new UserError(L.T("凭证引用无效。", "Invalid credential reference."));
             if (Manual < 0 || Manual > 100 || TokenLimit < 1 || RequestLimit < 1
                 || Budget < 0.0001m || Budget > 100000000 || QuotaScale < 0.0001m || QuotaScale > 100000000
                 || InputRate < 0 || InputRate > 1000000 || OutputRate < 0 || OutputRate > 1000000
                 || (Mode == HpMode.Budget && InputRate + OutputRate == 0)
                 || (Currency != "USD" && Currency != "CNY"))
-                throw new UserError("请检查血量参数与单价。预算模式至少需要一项有效单价。");
+                throw new UserError(L.T("请检查血量参数与单价。预算模式至少需要一项有效单价。", "Check limits and rates. A budget needs at least one positive price."));
+            if (WeekUsed < 0 || WeekUsed > 100 || ResetUnix < 0 || ResetUnix > 4102444800L)
+                throw new UserError(L.T("周用量或时间无效。", "Invalid weekly usage or reset time."));
             providers.Validate(this);
         }
     }
@@ -55,6 +65,7 @@ namespace BattlePets
     internal sealed class AppConfig
     {
         public int Version { get; set; }
+        public bool? English { get; set; }
         public PetConfig[] Pets { get; set; }
         public double Speed { get; set; }
         public bool AutoBattle { get; set; }
@@ -67,9 +78,9 @@ namespace BattlePets
             {
                 string id = i == 0 ? "openai" : "deepseek";
                 pets[i] = new PetConfig {
-                    Name = i == 0 ? "汐铃" : "陶栗", ArtId = i == 0 ? "tidebell" : "kilnkin",
+                    Name = i == 0 ? L.T("汐铃", "Tidebell") : L.T("陶栗", "Kilnkin"), ArtId = i == 0 ? "tidebell" : "kilnkin",
                     Provider = id, Endpoint = providers.DefaultEndpoint(id), Model = providers.DefaultModel(id),
-                    Prompt = "请用简短、友好的语言回答问题。", Mode = HpMode.Simulation, Manual = 100,
+                    Prompt = L.T("请用简短、友好的语言回答问题。", "Give brief, friendly answers."), Mode = HpMode.Simulation, Manual = 100,
                     TokenLimit = 100000, RequestLimit = 100, Budget = 10, InputRate = 0, OutputRate = 0,
                     QuotaScale = 10, Currency = "USD"
                 };
@@ -81,7 +92,7 @@ namespace BattlePets
         {
             if (Version != 1 || Pets == null || Pets.Length != 2 || Pets.Any(x => x == null)
                 || Double.IsNaN(Speed) || Speed < .5 || Speed > 3)
-                throw new UserError("配置版本、角色数量或速度参数无效。");
+                throw new UserError(L.T("配置版本、角色数量或速度参数无效。", "Invalid version, profile count or speed."));
             foreach (var pet in Pets) pet.Validate(providers);
         }
     }
@@ -92,8 +103,8 @@ namespace BattlePets
         public static string Safe(Exception ex)
         {
             if (ex is UserError || ex is ProviderException) return ex.Message;
-            if (ex is OperationCanceledException) return "操作已取消或超时。";
-            return "操作失败，请检查文件权限、配置和网络。";
+            if (ex is OperationCanceledException) return L.T("操作已取消或超时。", "Canceled or timed out.");
+            return L.T("操作失败，请检查文件权限、配置和网络。", "Check file permissions, configuration and connection.");
         }
     }
 
@@ -105,10 +116,10 @@ namespace BattlePets
         public static byte[] Limited(string path, int limit)
         {
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                throw new UserError("不接受链接文件。");
+                throw new UserError(L.T("不接受链接文件。", "Linked files are blocked."));
             using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                if (file.Length < 1 || file.Length > limit) throw new UserError("文件大小不符合限制。");
+                if (file.Length < 1 || file.Length > limit) throw new UserError(L.T("文件大小不符合限制。", "Invalid file size."));
                 using (var input = new BinaryReader(file)) return input.ReadBytes((int)file.Length);
             }
         }

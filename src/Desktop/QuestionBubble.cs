@@ -29,7 +29,7 @@ namespace BattlePets
             host = owner;
             Side = side;
             color = ArenaPainter.Accent[side];
-            Text = "问 " + host.Config.Pets[side].Name;
+            Text = L.T("问 ", "Ask ") + host.Config.Pets[side].Name;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -41,11 +41,11 @@ namespace BattlePets
             ClientSize = new Size(370, NormalHeight);
             input = new TextBox {
                 Text = draft, TabIndex = 0, MaxLength = 4096,
-                AccessibleName = "输入问题，按 Enter 发送", BorderStyle = BorderStyle.None,
+                AccessibleName = L.T("输入问题，按 Enter 发送", "Type your question and press Enter"), BorderStyle = BorderStyle.None,
                 Left = 23, Width = 253, Font = bodyFont, ForeColor = ArenaPainter.Ink
             };
             send = new Button {
-                TabIndex = 1, Text = "发送", Width = 65, Height = 34, Left = 289,
+                TabIndex = 1, Text = L.T("发送", "Send"), Width = 65, Height = 34, Left = 289,
                 BackColor = color, FlatStyle = FlatStyle.Flat, Font = titleFont,
                 ForeColor = ArenaPainter.Ink, Cursor = Cursors.Hand
             };
@@ -55,7 +55,7 @@ namespace BattlePets
                 Left = 18, Top = 40, Width = 334, Height = 117, Font = bodyFont,
                 BorderStyle = BorderStyle.None, BackColor = ArenaPainter.Paper,
                 ForeColor = ArenaPainter.Ink, ScrollBars = ScrollBars.Vertical, TabIndex = 2,
-                AccessibleName = "本次回复", Multiline = true, ReadOnly = true, Visible = false
+                AccessibleName = L.T("本次回复", "Reply"), Multiline = true, ReadOnly = true, Visible = false
             };
             Controls.AddRange(new Control[] { input, send, reply });
             AcceptButton = send;
@@ -84,7 +84,7 @@ namespace BattlePets
             request = current;
             send.Enabled = input.Enabled = false;
             send.Text = "…";
-            ShowReply("正在等待回复…");
+            ShowReply(L.T("正在等待回复…", "Waiting for a reply…"));
             try
             {
                 string answer = await host.AskAsync(Side, Draft, current.Token);
@@ -94,12 +94,12 @@ namespace BattlePets
             }
             catch (OperationCanceledException)
             {
-                if (!IsDisposed && !current.IsCancellationRequested) ShowReply("请求已取消或超时。");
+                if (!IsDisposed && !current.IsCancellationRequested) ShowReply(L.T("请求已取消或超时。", "Canceled or timed out."));
             }
             catch (Exception)
             {
                 // Never put provider exceptions (which can contain request details) into the bubble.
-                if (!IsDisposed && !current.IsCancellationRequested) ShowReply("请求未完成，请检查连接设置。");
+                if (!IsDisposed && !current.IsCancellationRequested) ShowReply(L.T("请求未完成，请检查连接设置。", "Request failed. Check connection settings."));
             }
             finally
             {
@@ -107,7 +107,7 @@ namespace BattlePets
                 current.Dispose();
                 if (!IsDisposed)
                 {
-                    send.Text = "发送";
+                    send.Text = L.T("发送", "Send");
                     send.Enabled = input.Enabled = true;
                     if (Visible && ContainsFocus) input.Focus();
                 }

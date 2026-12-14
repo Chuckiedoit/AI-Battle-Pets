@@ -267,13 +267,13 @@ namespace BattlePets
             Pet(g, 0);
             Pet(g, 1);
             Effects(g);
-            if (gear) Badge(g, 308, 83, "设置", Paper);
-            if (hovered >= 0) Badge(g, Head(hovered).X, 84, "单击提问", Accent[hovered]);
+            if (gear) Badge(g, 308, 83, L.T("设置", "Settings"), Paper);
+            if (hovered >= 0) Badge(g, Head(hovered).X, 84, L.T("单击提问", "Click to ask"), Accent[hovered]);
             string status = null;
-            if (duel.Paused) status = "已暂停";
+            if (duel.Paused) status = L.T("已暂停", "Paused");
             else if (duel.State == Duel.Phase.Knockout) status = "K.O.";
-            else if (duel.State == Duel.Phase.Draw) status = "平手";
-            else if (duel.Boost > 1) status = duel.Boost.ToString("0.#") + "× 加速";
+            else if (duel.State == Duel.Phase.Draw) status = L.T("平手", "Draw");
+            else if (duel.Boost > 1) status = duel.Boost.ToString("0.#") + L.T("× 加速", "× Boost");
             if (status != null) Badge(g, Width / 2, 217, status, Accent[1]);
         }
     }

@@ -78,7 +78,7 @@ namespace BattlePets
             Check(!m.Percent.HasValue, "unknown price when usage missing");
             p.Mode = HpMode.Tokens;
             Check(!m.Percent.HasValue, "missing tokens");
-            Console.WriteLine("PASS  Six health modes, unknown and zero states, expiry and currencies");
+            Console.WriteLine("PASS  Six base health modes, unknown and zero states, expiry and currencies");
         }
 
         static void CredentialsAndChat(string data, string assets)
@@ -202,6 +202,7 @@ namespace BattlePets
                     Check(right.Draft().Mode == mode, "mode selector");
                     if (mode == HpMode.Budget) Proof(f, "budget");
                 }
+                right.Mode.SelectedIndex = (int)HpMode.Manual;
                 Find<NumericUpDown>(right, "手动血量").Value = 23;
                 f.Switch(0);
                 f.ApplySettings();
@@ -231,6 +232,51 @@ namespace BattlePets
             Console.WriteLine("PASS  Import boundaries, PNG and WAV validation, pack creation and playback frames");
         }
 
+        static void Weekly(string data, string assets)
+        {
+            var time = DateTimeOffset.UtcNow.AddDays(2).ToUnixTimeSeconds();
+            var json = @"{""rateLimitsByLimitId"":{""codex"":{""limitId"":""codex"",""primary"":{""windowDurationMins"":300,""usedPercent"":90},""secondary"":{""windowDurationMins"":10080,""usedPercent"":31,""resetsAt"":" + time + "}}}}";
+            Func<string,WeeklyReading> parse = s => WeeklyReading.Parse(ProviderJson.Serializer().DeserializeObject(s) as Dictionary<string,object>);
+            Check(parse(json).Used == 31 && parse(json.Replace("10080","300")) == null &&
+                parse(json.Replace(":31,",":101,")) == null && parse(json.Replace(time.ToString(),"0")) == null &&
+                parse(json.Replace("codex","other")) == null, "weekly bucket selection");
+            L.English = true;
+            using (var h = new DesktopHost(data, assets, new MemoryVault(), true))
+            using (var f = new SettingsForm(h) { Opacity=0, TopMost=false })
+            {
+                f.Show();
+                Application.DoEvents();
+                var left = f.Editors[0];
+                Check(f.Text.Contains("Settings") && left.PetName == "Tidebell", "English defaults");
+                left.Mode.SelectedIndex = (int)HpMode.Weekly;
+                Check(left.Draft().WeekUsed == null, "no invented reading");
+                left.WeekReset.Value = DateTime.Now.AddDays(2);
+                left.WeekReset.Checked = true;
+                left.WeekUsed.Value = 31;
+                Proof(f, "english-weekly");
+                f.Switch(1);
+                var right = f.Editors[1];
+                right.Mode.SelectedIndex = (int)HpMode.Weekly;
+                right.WeekSource.SelectedIndex = 1;
+                Proof(f, "english-codex");
+                f.ApplySettings();
+                h.Hit(0,20);
+                Check(h.HpPercent(0) == 69 && h.HpPercent(1) == null, "independent weekly sources");
+            }
+            using (var h = new DesktopHost(data, assets, new MemoryVault(), true))
+            {
+                Check(h.Config.English == true && h.HpText(0) == "Week 69%" && h.HpDetail(0).Contains("Used 31%"), "weekly persistence");
+                h.Config.Pets[0].ResetUnix = 1;
+                Check(h.HpPercent(0) == null, "weekly expiration");
+                var m = new Health(h.Config.Pets[1], new Usage()) { Weekly = parse(json), Fetched = DateTime.UtcNow };
+                Check(m.Percent == 69, "Codex remaining");
+                m.Fetched = DateTime.UtcNow.AddMinutes(-6);
+                Check(m.Percent == null, "Codex expiry");
+            }
+            L.English = false;
+            Console.WriteLine("PASS  English interface, weekly usage, official window, manual expiry and restart");
+        }
+
         [STAThread]
         static int Main(string[] args)
         {
@@ -257,6 +303,7 @@ namespace BattlePets
                     CheckPack(h.Library, data, assets);
                     Settings(h);
                 }
+                Weekly(Path.Combine(data, "weekly"), assets);
                 return 0;
             }
             catch (Exception e)

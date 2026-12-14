@@ -8,7 +8,7 @@ namespace BattlePets
 {
     internal sealed class PackBuilder : Form
     {
-        static readonly string[] Actions = { "待机", "攻击", "受击", "倒地" };
+        readonly string[] Actions = { L.T("待机", "Idle"), L.T("攻击", "Attack"), L.T("受击", "Hit"), L.T("倒地", "Down") };
         readonly PetLibrary library;
         readonly TextBox name, author, rights, id;
         readonly NumericUpDown fps;
@@ -26,7 +26,7 @@ namespace BattlePets
         public PackBuilder(PetLibrary library)
         {
             this.library = library;
-            Text = "AI Battle Pets  ·  新建角色包";
+            Text = L.T("AI Battle Pets  ·  新建角色包", "AI Battle Pets  ·  Create pack");
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             AutoScaleMode = AutoScaleMode.None;
@@ -36,37 +36,37 @@ namespace BattlePets
             BackColor = Color.White;
 
             var band = Ui.Put(this, new Panel { BackColor = Ui.Ink }, 0, 0, 646, 64);
-            var heading = Ui.Label(band, "新建角色包", 20, 7, 185, 26);
+            var heading = Ui.Label(band, L.T("新建角色包", "Create pet pack"), 20, 7, 185, 26);
             heading.Font = Ui.Heading;
             heading.ForeColor = Color.White;
-            Ui.Label(band, "使用自己的图片和音效。新角色仅保存到本机。", 21, 31, 490, 23, true)
+            Ui.Label(band, L.T("使用自己的图片和音效。新角色仅保存到本机。", "Use your own images and sounds. Packs stay on this PC."), 21, 31, 490, 23, true)
                 .ForeColor = Color.LightSteelBlue;
 
-            Ui.Label(this, "素材名称", 20, 75, 172);
-            Ui.Label(this, "作者", 228, 75, 175);
-            Ui.Label(this, "素材 ID", 434, 75, 92);
-            Ui.Label(this, "可使用默认值", 542, 75, 90, 24, true);
-            name = Ui.Input(this, "素材名称", 20, 102, 192, 40);
-            author = Ui.Input(this, "作者", 228, 102, 190, 200);
-            id = Ui.Input(this, "素材 ID", 434, 102, 192, 40);
+            Ui.Label(this, L.T("素材名称", "Pack name"), 20, 75, 172);
+            Ui.Label(this, L.T("作者", "Author"), 228, 75, 175);
+            Ui.Label(this, L.T("素材 ID", "Pack ID"), 434, 75, 92);
+            Ui.Label(this, L.T("可使用默认值", "Auto-filled"), 542, 75, 90, 24, true);
+            name = Ui.Input(this, L.T("素材名称", "Pack name"), 20, 102, 192, 40);
+            author = Ui.Input(this, L.T("作者", "Author"), 228, 102, 190, 200);
+            id = Ui.Input(this, L.T("素材 ID", "Pack ID"), 434, 102, 192, 40);
             id.Text = "pet_" + Guid.NewGuid().ToString("N").Substring(0, 8);
 
-            Ui.Label(this, "每组 1–12 张同尺寸正方形 RGBA PNG，最大 128 px。按文件名排序，如 01、02。点击帧数可预览。",
+            Ui.Label(this, L.T("每组 1–12 张同尺寸正方形 RGBA PNG，最大 128 px。按文件名排序，如 01、02。点击帧数可预览。", "1–12 square RGBA PNGs per action, up to 128 px. Sort by filename. Click a count to preview."),
                 20, 137, 610, 24, true);
             for (int i = 0; i < Actions.Length; ++i)
             {
                 int slot = i, y = 167 + 41 * i;
                 Ui.Label(this, Actions[i] + (i == 0 ? " *" : ""), 20, y, 62, 31);
-                var pick = Ui.Button(this, "选图", 78, y, 69, 31);
-                pick.AccessibleName = "选择" + Actions[i] + "图片";
+                var pick = Ui.Button(this, L.T("选图", "Pick"), 78, y, 69, 31);
+                pick.AccessibleName = L.T("选择", "Pick ") + Actions[i] + L.T("图片", " images");
                 pick.Click += delegate { ChooseFrames(slot); };
                 clips[i] = Ui.Button(this, "", 154, y, 178, 31);
                 clips[i].AutoEllipsis = true;
                 clips[i].Font = Ui.Small;
-                clips[i].AccessibleName = "预览" + Actions[i];
+                clips[i].AccessibleName = L.T("预览", "Preview ") + Actions[i];
                 clips[i].Click += delegate { Preview(slot); };
-                var clear = Ui.Button(this, "清除", 339, y, 60, 31);
-                clear.AccessibleName = "清除" + Actions[i];
+                var clear = Ui.Button(this, L.T("清除", "Clear "), 339, y, 60, 31);
+                clear.AccessibleName = L.T("清除", "Clear ") + Actions[i];
                 clear.Click += delegate { ReplaceFrames(slot, null, null); };
             }
             preview = Ui.Put(this, new Canvas { BackColor = Ui.Pale }, 418, 167, 208, 126);
@@ -79,26 +79,26 @@ namespace BattlePets
             };
             Preview(-1);
 
-            Ui.Label(this, "音效", 20, 331, 60, 31);
-            Ui.Button(this, "选择", 78, 331, 69, 31).Click += delegate { ChooseSound(); };
-            audio = Ui.Label(this, "可选 WAV", 154, 331, 178, 31, true);
-            Ui.Button(this, "清除", 339, 331, 60, 31).Click += delegate { sound = null; audio.Text = "可选 WAV"; };
-            Ui.Label(this, "帧率  FPS", 432, 333, 95);
-            fps = Ui.Number(this, "帧率", 539, 333, 87, 1, 24, 8);
+            Ui.Label(this, L.T("音效", "Sound"), 20, 331, 60, 31);
+            Ui.Button(this, L.T("选择", "Pick "), 78, 331, 69, 31).Click += delegate { ChooseSound(); };
+            audio = Ui.Label(this, L.T("可选 WAV", "Optional WAV"), 154, 331, 178, 31, true);
+            Ui.Button(this, L.T("清除", "Clear "), 339, 331, 60, 31).Click += delegate { sound = null; audio.Text = L.T("可选 WAV", "Optional WAV"); };
+            Ui.Label(this, L.T("帧率  FPS", "Speed (FPS)"), 432, 333, 95);
+            fps = Ui.Number(this, L.T("帧率", "FPS"), 539, 333, 87, 1, 24, 8);
             clock.Interval = 125;
             fps.ValueChanged += delegate { clock.Interval = Math.Max(1, 1000 / (int)fps.Value); };
 
-            Ui.Label(this, "待机为必选，其他动作可省略。音效限 2 秒内、16 位单声道 PCM WAV。",
+            Ui.Label(this, L.T("待机为必选，其他动作可省略。音效限 2 秒内、16 位单声道 PCM WAV。", "Idle is required. Optional audio must be mono 16-bit PCM WAV up to 2 seconds."),
                 20, 367, 600, 23, true);
-            Ui.Label(this, "授权说明", 20, 394, 90);
-            Ui.Label(this, "填写实际授权范围，例如「本人原创，仅限本机使用」。", 108, 394, 500, 24, true);
-            rights = Ui.Input(this, "授权说明", 20, 422, 606, 250);
-            confirmed = Ui.Check(this, "我已确认有权在本机使用所选图片及音效", 20, 457, 600, false);
+            Ui.Label(this, L.T("授权说明", "Rights"), 20, 394, 90);
+            Ui.Label(this, L.T("填写实际授权范围，例如「本人原创，仅限本机使用」。", "Describe the permission, e.g. original art for personal use."), 108, 394, 500, 24, true);
+            rights = Ui.Input(this, L.T("授权说明", "Rights"), 20, 422, 606, 250);
+            confirmed = Ui.Check(this, L.T("我已确认有权在本机使用所选图片及音效", "I have permission to use these images and sounds on this PC."), 20, 457, 600, false);
 
-            var cancel = Ui.Button(this, "取消", 404, 497, 86, 36);
+            var cancel = Ui.Button(this, L.T("取消", "Cancel"), 404, 497, 86, 36);
             cancel.DialogResult = DialogResult.Cancel;
             CancelButton = cancel;
-            var create = Ui.Button(this, "创建并导入", 502, 497, 124, 36);
+            var create = Ui.Button(this, L.T("创建并导入", "Create pack"), 502, 497, 124, 36);
             create.BackColor = Ui.Teal;
             create.ForeColor = Color.White;
             create.Click += delegate { CreatePack(); };
@@ -112,7 +112,7 @@ namespace BattlePets
         void ChooseFrames(int slot)
         {
             using (var dialog = new OpenFileDialog { Multiselect = true, DereferenceLinks = false,
-                RestoreDirectory = true, Title = "选择" + Actions[slot] + "帧", Filter = "PNG 图片|*.png" })
+                RestoreDirectory = true, Title = L.T("选择", "Pick ") + Actions[slot] + L.T("帧", " frames"), Filter = L.T("PNG 图片|*.png", "PNG images|*.png") })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
                 try { SetFrames(slot, dialog.FileNames); }
@@ -129,7 +129,7 @@ namespace BattlePets
                 for (int i = 0; i < next.Length; i++)
                 {
                     next[i] = MediaCheck.Png(PetLibrary.PickedMedia(ordered[i], ".png"));
-                    if (next[i].Size != next[0].Size) throw new UserError("所选图片的尺寸需一致。");
+                    if (next[i].Size != next[0].Size) throw new UserError(L.T("所选图片的尺寸需一致。", "All frames must be the same size."));
                 }
             }
             catch { Release(next); throw; }
@@ -139,7 +139,7 @@ namespace BattlePets
         void ChooseSound()
         {
             using (var dialog = new OpenFileDialog { DereferenceLinks = false, RestoreDirectory = true,
-                Title = "选择音效", Filter = "WAV 音效|*.wav" })
+                Title = L.T("选择音效", "Choose sound"), Filter = L.T("WAV 音效|*.wav", "WAV audio|*.wav") })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
                 try
@@ -168,13 +168,13 @@ namespace BattlePets
             for (int i = 0; i < clips.Length; i++)
             {
                 clips[i].Enabled = images[i] != null;
-                clips[i].Text = images[i] == null ? (i == 0 ? "请选择待机图片" : "可选") :
-                    paths[i].Length + " 帧   " + Path.GetFileName(paths[i][0]);
+                clips[i].Text = images[i] == null ? (i == 0 ? L.T("请选择待机图片", "Select idle frames") : L.T("可选", "Optional")) :
+                    paths[i].Length + L.T(" 帧   ", " frames   ") + Path.GetFileName(paths[i][0]);
                 clips[i].BackColor = i == current ? Ui.Teal : Ui.Pale;
                 clips[i].ForeColor = i == current ? Color.White : Ui.Ink;
             }
-            position.Text = slot < 0 ? "选择图片后预览" :
-                Actions[slot] + "预览   /   " + images[slot][0].Width + " px";
+            position.Text = slot < 0 ? L.T("选择图片后预览", "Pick images to preview") :
+                Actions[slot] + L.T("预览   /   ", " preview   /   ") + images[slot][0].Width + " px";
             if (slot >= 0 && images[slot].Length > 1) clock.Start();
             preview.Invalidate();
         }
@@ -200,10 +200,10 @@ namespace BattlePets
         internal string InstallPack()
         {
             if (!PetLibrary.IsId(id.Text.Trim()))
-                throw new UserError("素材 ID 请用小写字母开头，限 40 个小写字母、数字、连字符或下划线。");
+                throw new UserError(L.T("素材 ID 请用小写字母开头，限 40 个小写字母、数字、连字符或下划线。", "Start the ID with a lowercase letter. Use up to 40 lowercase letters, digits, hyphens or underscores."));
             if (name.Text.Trim() == "" || author.Text.Trim() == "" || rights.Text.Trim() == "")
-                throw new UserError("请填写素材名称、作者及授权说明。");
-            if (!confirmed.Checked) throw new UserError("请先确认你有权使用所选素材。");
+                throw new UserError(L.T("请填写素材名称、作者及授权说明。", "Enter a name, author and rights statement."));
+            if (!confirmed.Checked) throw new UserError(L.T("请先确认你有权使用所选素材。", "Confirm permission to use the media."));
             return library.Create(id.Text.Trim(), name.Text.Trim(), author.Text.Trim(), rights.Text.Trim(),
                 (int)fps.Value, paths, sound);
         }

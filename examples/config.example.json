@@ -1,5 +1,5 @@
 {
-  "Version": 1,
+  "Version": 1, "English": true,
   "Speed": 1.2,
   "AutoBattle": true,
   "Sound": false,
@@ -28,7 +28,7 @@
       "Endpoint": "https://api.deepseek.com",
       "Model": "deepseek-flash",
       "Prompt": "给出简短、实用的建议。",
-      "Mode": 3,
+      "Mode": 6, "CodexWeekly": false, "WeekUsed": null, "ResetUnix": 0,
       "Manual": 100,
       "TokenLimit": 100000,
       "RequestLimit": 100,

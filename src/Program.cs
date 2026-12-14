@@ -7,8 +7,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("AI Battle Pets")]
 [assembly: AssemblyProduct("AI Battle Pets")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
 
 namespace BattlePets
 {
@@ -46,22 +46,43 @@ namespace BattlePets
                 using (var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\AI-Battle-Pets.Restore.v1", out first))
                 {
                     if (!first) { signal.Set(); return 0; }
+                    L.English = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "zh";
+                    try
+                    {
+                        var saved = LocalFile.Read<AppConfig>(Path.Combine(data, "settings.json"));
+                        L.English = saved.English ?? false;
+                    }
+                    catch (Exception) { }
+                    for (;;)
+                    {
                     using (var host = new DesktopHost(data, assets, new WindowsVault()))
                     using (var form = new ArenaForm(host))
                     using (var watch = new System.Windows.Forms.Timer { Interval = 250 })
                     {
                         if (host.Warning.Length != 0)
                             MessageBox.Show(host.Warning.Trim(), "AI Battle Pets", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        watch.Tick += delegate { if (signal.WaitOne(0) && !form.IsDisposed) form.RestorePets(); };
+                        bool changed = false;
+                        watch.Tick += delegate {
+                            if (form.IsDisposed) return;
+                            if ((host.Config.English ?? L.English) != L.English)
+                            {
+                                changed = true;
+                                form.Close();
+                            }
+                            else if (signal.WaitOne(0)) form.RestorePets();
+                        };
                         watch.Start();
                         Application.Run(form);
+                        if (!changed) break;
+                        L.English = !L.English;
+                    }
                     }
                 }
                 return 0;
             }
             catch (Exception ex)
             {
-                if (!check) MessageBox.Show("启动或运行失败。请检查是否已完整解压，以及素材和配置目录是否可用。\n" +
+                if (!check) MessageBox.Show(L.T("启动或运行失败。请检查是否已完整解压，以及素材和配置目录是否可用。\n", "Could not run the app. Check the extracted assets and settings folder.\n") +
                     UserError.Safe(ex), "AI Battle Pets", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }

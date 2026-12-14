@@ -27,13 +27,25 @@ namespace BattlePets
         public DateTime Fetched;
         public string Status;
         public bool Querying;
+        public WeeklyReading Weekly;
+        public string WeeklyError;
+        public WeeklyReading Snapshot
+        {
+            get
+            {
+                var w = Pet.CodexWeekly ? Weekly : Pet.WeekUsed.HasValue
+                    ? new WeeklyReading { Used = Pet.WeekUsed.Value, Reset = Pet.ResetUnix } : null;
+                if (w == null || !w.Valid || (Pet.CodexWeekly && Stale)) return null;
+                return w;
+            }
+        }
         public bool WriteFailed;
 
         public Health(PetConfig p, Usage counts)
         {
             Pet = p;
             Counters = counts;
-            Status = "尚未同步。右键选择刷新额度。";
+            Status = L.T("尚未同步。右键选择刷新用量。", "No reading. Right-click to refresh usage.");
         }
 
         public decimal Cost
@@ -66,6 +78,9 @@ namespace BattlePets
                         if (Counters.Unreadable) return null;
                         return Remaining(Counters.Requests, Pet.RequestLimit);
                     case HpMode.Manual: return Pet.Manual;
+                    case HpMode.Weekly:
+                        var w = Snapshot;
+                        return w == null ? (int?)null : 100 - w.Used;
                     default: return Simulation;
                 }
             }
@@ -77,8 +92,8 @@ namespace BattlePets
             get
             {
                 int? n = Percent;
-                string mode = new[] { "模拟", "额度", "Token", "请求", "预算", "手动" }[(int)Pet.Mode];
-                if (!n.HasValue) return mode + (Querying ? "查询中" : "不可用");
+                string mode = new[] { L.T("模拟", "Sim"), L.T("额度", "API"), "Token", L.T("请求", "Calls"), L.T("预算", "Cost"), L.T("手动", "HP"), L.T("周余", "Week") }[(int)Pet.Mode];
+                if (!n.HasValue) return mode + (Querying ? L.T("查询中", " checking") : L.T("不可用", " N/A"));
                 return mode + " " + n + "%";
             }
         }
@@ -87,24 +102,34 @@ namespace BattlePets
         {
             get
             {
-                string prefix = WriteFailed ? "本地计数保存失败。 " : "";
+                string prefix = WriteFailed ? L.T("本地计数保存失败。 ", "Local save failed. ") : "";
+                if (Pet.Mode == HpMode.Weekly)
+                {
+                    var w = Snapshot;
+                    string source = Pet.CodexWeekly ? "Codex · " : L.T("手动记录 · ", "Manual · ");
+                    if (w == null) return source + (Pet.CodexWeekly
+                        ? WeeklyError ?? L.T("周用量不可用，请刷新用量。", "Weekly usage unavailable. Refresh usage.")
+                        : L.T("请在设置中填写本周用量并勾选未来 7 天内的重置时间。", "Enter usage and check a reset within the next 7 days."));
+                    return source + L.T("已用 ", "Used ") + w.Used + "% · " + L.T("剩余 ", "Left ") + (100-w.Used) +
+                        "% · " + L.T("重置 ", "Reset ") + DateTimeOffset.FromUnixTimeSeconds(w.Reset).LocalDateTime.ToString("MM-dd HH:mm");
+                }
                 if (Pet.Mode == HpMode.Quota)
                 {
                     if (Live == null) return Status;
-                    if (Stale) return "数据已过期，请刷新额度。";
-                    string kind = Pet.Provider == "openrouter" ? "密钥限额余额 " : "API 账户余额 ";
+                    if (Stale) return L.T("数据已过期，请刷新额度。", "Reading expired. Refresh usage.");
+                    string kind = Pet.Provider == "openrouter" ? L.T("密钥限额余额 ", "Key balance ") : L.T("API 账户余额 ", "API balance ");
                     return kind + Live.Remaining.ToString("0.########") + " " + Live.Currency
-                        + (Live.Currency == Pet.Currency ? " · 满格 " + Pet.QuotaScale : " · 请匹配满格币种")
+                        + (Live.Currency == Pet.Currency ? L.T(" · 满格 ", " · full ") + Pet.QuotaScale : L.T(" · 请匹配满格币种", " · check currency"))
                         + " · " + Fetched.ToLocalTime().ToString("HH:mm:ss");
                 }
-                if (Pet.Mode == HpMode.Requests) return Counters.Unreadable ? "计数不可用，请重置本地计数。" :
-                    prefix + "本机提问尝试 " + Counters.Requests + " / " + Pet.RequestLimit;
-                if (Pet.Mode == HpMode.Manual) return "手动设定 " + Pet.Manual + "%";
-                if (Pet.Mode == HpMode.Simulation) return "模拟对战 · 与 API 用量无关";
-                if (Counters.Missing) return prefix + "有回复缺少用量。请重置本地计数后重新统计。";
+                if (Pet.Mode == HpMode.Requests) return Counters.Unreadable ? L.T("计数不可用，请重置本地计数。", "Counters unavailable. Reset in Settings.") :
+                    prefix + L.T("本机提问尝试 ", "Local attempts ") + Counters.Requests + " / " + Pet.RequestLimit;
+                if (Pet.Mode == HpMode.Manual) return L.T("手动设定 ", "Manual HP ") + Pet.Manual + "%";
+                if (Pet.Mode == HpMode.Simulation) return L.T("模拟对战 · 与 API 用量无关", "Simulated battle · no API usage");
+                if (Counters.Missing) return prefix + L.T("有回复缺少用量。请重置本地计数后重新统计。", "Missing usage data. Reset local counters to start over.");
                 if (Pet.Mode == HpMode.Budget)
-                    return prefix + "估算 " + Cost.ToString("0.######") + " / " + Pet.Budget + " " + Pet.Currency;
-                return prefix + "本地 Token · 输入 " + Counters.Input + " + 输出 " + Counters.Output + " / " + Pet.TokenLimit;
+                    return prefix + L.T("估算 ", "Estimate ") + Cost.ToString("0.######") + " / " + Pet.Budget + " " + Pet.Currency;
+                return prefix + L.T("本地 Token · 输入 ", "Tokens in ") + Counters.Input + L.T(" + 输出 ", " + out ") + Counters.Output + " / " + Pet.TokenLimit;
             }
         }
     }

@@ -40,7 +40,7 @@ namespace BattlePets
             {
                 Config = AppConfig.Defaults(Providers);
                 Art = LoadArt(Config);
-                Warning += "\n配置、插件或角色包无法加载，临时使用默认值。保存新设置会替换旧配置。";
+                Warning += L.T("\n配置、插件或角色包无法加载，临时使用默认值。保存新设置会替换旧配置。", "\nCould not load profiles or media. Using defaults. Saving will replace the old settings.");
             }
             ReloadMeters();
         }
@@ -75,10 +75,10 @@ namespace BattlePets
                 catch
                 {
                     usage = new Usage { Missing = true, Unreadable = true };
-                    Warning += "\n本地计数无法读取，需手动重置。";
+                    Warning += L.T("\n本地计数无法读取，需手动重置。", "\nCannot read local counters. Reset them in Settings.");
                 }
                 meters[i] = new Health(p, usage);
-                if (!Providers.HasQuota(p)) meters[i].Status = "此服务或地址没有支持的官方额度接口。";
+                if (!Providers.HasQuota(p)) meters[i].Status = L.T("此服务或地址没有支持的官方额度接口。", "No supported balance API for this endpoint.");
             }
         }
 
@@ -147,12 +147,12 @@ namespace BattlePets
             {
                 token.ThrowIfCancellationRequested();
                 var key = KeyFor(side, p, "", false);
-                if (Providers.NeedsKey(p) && key.Length == 0) return "请在设置中为此角色填写 API Key。";
-                if (String.IsNullOrWhiteSpace(text) || text.Length > 4096) return "请输入 1 至 4096 个字符。";
+                if (Providers.NeedsKey(p) && key.Length == 0) return L.T("请在设置中为此角色填写 API Key。", "Enter an API key for this pet in Settings.");
+                if (String.IsNullOrWhiteSpace(text) || text.Length > 4096) return L.T("请输入 1 至 4096 个字符。", "Enter 1–4,096 characters.");
                 meter.Counters.Requests++;
                 Persist(side);
                 var reply = await Providers.AskAsync(p, key, text, token);
-                if (meter != meters[side]) return "设置已变更，请重新提问。";
+                if (meter != meters[side]) return L.T("设置已变更，请重新提问。", "Settings changed. Ask again.");
                 meter.Counters.Add(reply);
                 Persist(side);
                 if (p.Mode == HpMode.Quota) StartRefresh(side);
@@ -161,7 +161,29 @@ namespace BattlePets
             catch (Exception ex) { if (TestMode) throw; return UserError.Safe(ex); }
         }
 
-        public void RefreshQuota() { StartRefresh(0); StartRefresh(1); }
+        public void RefreshQuota()
+        {
+            StartRefresh(0);
+            StartRefresh(1);
+            RefreshWeekly();
+        }
+
+        async void RefreshWeekly()
+        {
+            var selected = meters.Where(m => m.Pet.Mode == HpMode.Weekly && m.Pet.CodexWeekly).ToArray();
+            if (TestMode || selected.Length == 0 || selected.Any(m => m.Querying)) return;
+            foreach (var m in selected) { m.Querying = true; m.Weekly = null; m.WeeklyError = null; }
+            WeeklyReading reading = null;
+            try { reading = await CodexUsage.Fetch(lifetime.Token); }
+            catch (Exception) { }
+            foreach (var m in selected)
+            {
+                m.Querying = false;
+                m.Weekly = reading;
+                m.Fetched = DateTime.UtcNow;
+                if (reading == null) m.WeeklyError = L.T("未取得有效周读数，请检查官方客户端、登录状态和网络。", "No valid weekly reading. Check the signed client, login and network.");
+            }
+        }
         async void StartRefresh(int side) { await RefreshAsync(side); }
         internal async Task RefreshAsync(int side)
         {
@@ -169,7 +191,7 @@ namespace BattlePets
             if (m.Querying || m.Pet.Mode != HpMode.Quota || !Providers.HasQuota(m.Pet)) return;
             m.Querying = true;
             m.Live = null;
-            m.Status = "正在查询官方接口…";
+            m.Status = L.T("正在查询官方接口…", "Checking official API…");
             try
             {
                 m.Live = await Providers.QuotaAsync(m.Pet, keys.Get(side, m.Pet), lifetime.Token);
