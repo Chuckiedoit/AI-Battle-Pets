@@ -282,7 +282,7 @@ namespace BattlePets
             Pet(g, 1);
             Effects(g);
             if (gear) Badge(g, 308, 83, L.T("设置", "Settings"), Paper);
-            if (hovered >= 0) Badge(g, Head(hovered).X, 95, L.T("单击提问", "Click to ask"), Accent[hovered]);
+            if (hovered >= 0) Badge(g, Head(hovered).X, 95, PetActivation.Hint(host.Config.Pets[hovered]), Accent[hovered]);
             string status = null;
             if (duel.Paused) status = L.T("已暂停", "Paused");
             else if (duel.State == Duel.Phase.Knockout) status = "K.O.";

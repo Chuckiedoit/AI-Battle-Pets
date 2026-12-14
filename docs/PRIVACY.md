@@ -6,6 +6,7 @@ Startup, idle animations, combat, pack import and saving settings require no net
 
 | Action | Recipient | Payload |
 | --- | --- | --- |
+| Click a pet linked to a supported weekly service | Codex Windows app or default browser (Muse, Claude, OpenRouter) | Fixed app ID or URL only. No prompts, keys or usage data. The browser may use its existing session. |
 | Send a question | The selected API endpoint | Authentication if configured, model, current text, optional system instruction and generation parameters |
 | Confirm a connection test | The address displayed in the confirmation | Authentication if configured, model and a fixed test message |
 | Refresh supported balances or finish a successful question in balance mode | The matching official DeepSeek or OpenRouter API | Authenticated read request without local meter values or prior messages |

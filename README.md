@@ -21,7 +21,7 @@ The default names are 汐铃 Tidebell and 陶栗 Kilnkin. The compact header sho
 
 | Gesture | Effect |
 | --- | --- |
-| Hover or click a pet | See the interaction cue or open its comic speech bubble |
+| Hover or click a pet | Hover to preview the action. In weekly mode, click to open Codex for Windows or the Muse, Claude or OpenRouter website. Other sources and modes open the question bubble. Right-click → Ask uses the configured API |
 | Enter / Esc | Send just this question / close the bubble |
 | Double-click a pet or click the bar | Start a duel. Repeated taps give a short speed boost |
 | Drag a pet or bar | Move the overlay between displays |

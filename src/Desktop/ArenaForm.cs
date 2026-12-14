@@ -28,7 +28,7 @@ namespace BattlePets
         private readonly ToolStripMenuItem[] ask = new ToolStripMenuItem[2];
         private readonly ToolStripItem pause, toggle;
         private bool hidden, shortcut, dialog, held, dragging;
-        private int pending = -1, hover = -1, pressed = -1;
+        private int lastTapSide = -1, pending = -1, hover = -1, pressed = -1;
         private Point holdPoint, originalLocation;
         private double previous, singleAt, overSince, lastTap = -1, nextLocal = 30;
         private QuestionBubble bubble;
@@ -245,6 +245,7 @@ namespace BattlePets
             if (hidden) RestorePets();
             if (bubble != null) bubble.Close();
             duel.Tap(side);
+            lastTapSide = side;
             lastTap = Now;
         }
 
@@ -321,9 +322,9 @@ namespace BattlePets
         {
             if (target == 2) Edit();
             else if (target < 0) Burst(-1);
-            else if (!duel.Paused && (clicks > 1 || (pending == target && now <= singleAt) || now - lastTap < .65))
+            else if (!duel.Paused && (clicks > 1 || (pending == target && now <= singleAt) ||
+                (lastTapSide == target && now - lastTap < .45)))
                 Burst(target);
-            else if (bubble != null && bubble.Side == target) Ask(target);
             else
             {
                 pending = target;
@@ -333,9 +334,26 @@ namespace BattlePets
 
         internal void ResolveClick(double now)
         {
-            if (pending >= 0 && now >= singleAt) Ask(pending);
+            if (pending < 0 || held || now < singleAt) return;
+            int side = pending;
+            pending = -1;
+            var pet = host.Config.Pets[side];
+            string target = PetActivation.Target(pet);
+            if (target == null) { Ask(side); return; }
+            if (bubble != null) bubble.Close();
+            if (host.TestMode) { TestActivation = target; return; }
+            try
+            {
+                using (Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })) { }
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                tray.ShowBalloonTip(3500, Text, L.T("无法打开 ", "Could not open ") + pet.WeeklyKind,
+                    ToolTipIcon.Warning);
+            }
         }
 
+        internal string TestActivation { get; private set; }
         internal Duel State { get { return duel; } }
         internal void DrawPreview(Graphics graphics) { scene.Draw(graphics, -1, false); }
 

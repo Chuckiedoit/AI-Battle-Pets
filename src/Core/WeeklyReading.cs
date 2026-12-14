@@ -136,7 +136,7 @@ namespace BattlePets
                         try
                         {
                             process.BeginErrorReadLine();
-                            process.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""ai_battle_pets"",""title"":""AI Battle Pets"",""version"":""0.3.3""}}}");
+                            process.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""ai_battle_pets"",""title"":""AI Battle Pets"",""version"":""0.3.4""}}}");
                             if (Read(process, 1) == null) return null;
                             process.StandardInput.WriteLine(@"{""method"":""initialized""}");
                             process.StandardInput.WriteLine(@"{""id"":2,""method"":""account/rateLimits/read""}");
