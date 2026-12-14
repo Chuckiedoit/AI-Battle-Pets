@@ -1,0 +1,42 @@
+{
+  "Version": 1,
+  "Speed": 1.2,
+  "AutoBattle": true,
+  "Sound": false,
+  "Pets": [
+    {
+      "Name": "汐铃",
+      "ArtId": "tidebell",
+      "Provider": "ollama",
+      "Endpoint": "http://127.0.0.1:11434",
+      "Model": "gemma4",
+      "Prompt": "用一两句话回答。",
+      "Mode": 0,
+      "Manual": 100,
+      "TokenLimit": 100000,
+      "RequestLimit": 100,
+      "Budget": 10,
+      "InputRate": 0,
+      "OutputRate": 0,
+      "QuotaScale": 10,
+      "Currency": "USD"
+    },
+    {
+      "Name": "陶栗",
+      "ArtId": "kilnkin",
+      "Provider": "deepseek",
+      "Endpoint": "https://api.deepseek.com",
+      "Model": "deepseek-flash",
+      "Prompt": "给出简短、实用的建议。",
+      "Mode": 3,
+      "Manual": 100,
+      "TokenLimit": 100000,
+      "RequestLimit": 100,
+      "Budget": 20,
+      "InputRate": 0,
+      "OutputRate": 0,
+      "QuotaScale": 20,
+      "Currency": "CNY"
+    }
+  ]
+}

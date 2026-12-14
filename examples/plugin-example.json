@@ -1,0 +1,6 @@
+{
+  "id": "plugin-example",
+  "protocol": "chat",
+  "endpoint": "https://example.invalid/v1",
+  "model": "fixture-model"
+}
