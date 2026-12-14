@@ -304,6 +304,7 @@ namespace BattlePets
                     Settings(h);
                 }
                 Weekly(Path.Combine(data, "weekly"), assets);
+                WeeklySourceTests.Run(Path.Combine(data, "sources"), assets);
                 return 0;
             }
             catch (Exception e)

@@ -170,7 +170,26 @@ namespace BattlePets
             throw new ProviderException(L.T("额度不可用。缺少有效余额、存在多币种或未设置密钥上限。", "No reliable balance, multiple currencies or uncapped key."));
         }
 
-        static bool Amount(object raw, out decimal value)
+        internal async Task<WeeklyReading> WeeklyCap(PetConfig p, string key, CancellationToken ct)
+        {
+            if (p.Provider != "openrouter" || !HasQuota(p))
+                throw new ProviderException(L.T("需绑定 OpenRouter 官方地址及周限额密钥。", "Use the official OpenRouter URL and a weekly capped key."));
+            var result = await SendAsync(p, key, "/key", null, ct).ConfigureAwait(false);
+            return ParseCap(result.Child("data"), DateTimeOffset.UtcNow);
+        }
+
+        internal static WeeklyReading ParseCap(JsonObject data, DateTimeOffset utc)
+        {
+            decimal cap, left;
+            if (data.Str("limit_reset") != "weekly" || !Amount(data.Field("limit"), out cap) ||
+                cap <= 0 || !Amount(data.Field("limit_remaining"), out left) || left > cap) return null;
+            var day = utc.UtcDateTime.Date;
+            var monday = day.AddDays(7 - ((int)day.DayOfWeek + 6) % 7);
+            return new WeeklyReading { Used = (int)Decimal.Floor((1 - left / cap) * 100),
+                Reset = new DateTimeOffset(monday).ToUnixTimeSeconds() };
+        }
+
+        internal static bool Amount(object raw, out decimal value)
         {
             value = 0;
             if (!(raw is int || raw is long || raw is decimal || raw is double)) return false;

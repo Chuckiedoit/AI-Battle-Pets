@@ -13,12 +13,16 @@ namespace BattlePets
     internal sealed class WeeklyReading
     {
         internal int Used;
+        internal DateTime FileTime;
+        internal bool NoReset;
         internal long Reset;
         internal bool Valid
         {
             get
             {
                 long seconds = Reset - DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (FileTime != default(DateTime) && !WeeklyFiles.Fresh(FileTime)) return false;
+                if (NoReset) return FileTime != default(DateTime) && Used >= 0 && Used <= 100;
                 return Used >= 0 && Used <= 100 && seconds > 0 && seconds <= 604800;
             }
         }
@@ -132,7 +136,7 @@ namespace BattlePets
                         try
                         {
                             process.BeginErrorReadLine();
-                            process.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""ai_battle_pets"",""title"":""AI Battle Pets"",""version"":""0.2.0""}}}");
+                            process.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""ai_battle_pets"",""title"":""AI Battle Pets"",""version"":""0.3.0""}}}");
                             if (Read(process, 1) == null) return null;
                             process.StandardInput.WriteLine(@"{""method"":""initialized""}");
                             process.StandardInput.WriteLine(@"{""id"":2,""method"":""account/rateLimits/read""}");

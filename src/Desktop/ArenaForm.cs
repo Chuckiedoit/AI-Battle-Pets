@@ -30,7 +30,7 @@ namespace BattlePets
         private bool hidden, shortcut, dialog, held, dragging;
         private int pending = -1, hover = -1, pressed = -1;
         private Point holdPoint, originalLocation;
-        private double previous, singleAt, overSince, lastTap = -1;
+        private double previous, singleAt, overSince, lastTap = -1, nextLocal = 30;
         private QuestionBubble bubble;
 
         public ArenaForm(DesktopHost owner)
@@ -256,6 +256,7 @@ namespace BattlePets
             double delta = Math.Max(0, Math.Min(.075, now - previous));
             previous = now;
             if (dialog || hidden || IsDisposed) return;
+            if (now >= nextLocal) { nextLocal = now + 30; host.RefreshLocal(); }
             ResolveClick(now);
             if (bubble == null && !menu.Visible)
                 duel.Advance(delta, host.Config.Speed, host.Config.AutoBattle);

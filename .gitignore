@@ -30,6 +30,7 @@ Thumbs.db
 *.sqlite*
 settings*.json
 usage*.json
+weekly-*.json
 *hp.txt
 /local/
 /plugins/

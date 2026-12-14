@@ -14,6 +14,8 @@ An API key must reach the chosen provider to authenticate a remote request. No c
 
 ## Weekly subscription mode
 
+Optional local sources read only the selected file. Muse reads the remaining percentage written by an existing sync tool. The app does not install that tool, inspect browser sessions or contact Muse. The status line helpers receive JSON over standard input and store only filtered weekly fields locally in weekly-claude.json or weekly-agy.json. Custom file paths are part of local settings. Never commit usage files. OpenRouter weekly key caps use the same authenticated official key endpoint as the balance view. See [source details](WEEKLY.md).
+
 Manual entries persist locally in plain settings as a percentage and reset time. A Codex refresh explicitly starts the signed client under %LOCALAPPDATA%\OpenAI\Codex\bin with analytics disabled for that invocation. It issues initialize and account/rateLimits/read over standard I/O. The client manages its own login and contacts its service. The app never reads credential files or passes pet keys to the CLI. Two pets using this source share the same Codex account. Live readings expire in memory.
 
 手动记录的已用比例和重置时间保存在本机配置中。Codex 来源仅在主动刷新时启动本机签名客户端，由其使用自己的登录状态查询周用量。不会读取登录文件或传递角色密钥。实时读数仅在内存中保留。

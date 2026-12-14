@@ -33,9 +33,10 @@ namespace BattlePets
         {
             get
             {
-                var w = Pet.CodexWeekly ? Weekly : Pet.WeekUsed.HasValue
+                bool automatic = Pet.WeeklyKind != WeeklySource.Manual;
+                var w = automatic ? Weekly : Pet.WeekUsed.HasValue
                     ? new WeeklyReading { Used = Pet.WeekUsed.Value, Reset = Pet.ResetUnix } : null;
-                if (w == null || !w.Valid || (Pet.CodexWeekly && Stale)) return null;
+                if (w == null || !w.Valid || (automatic && Stale)) return null;
                 return w;
             }
         }
@@ -106,12 +107,15 @@ namespace BattlePets
                 if (Pet.Mode == HpMode.Weekly)
                 {
                     var w = Snapshot;
-                    string source = Pet.CodexWeekly ? "Codex · " : L.T("手动记录 · ", "Manual · ");
-                    if (w == null) return source + (Pet.CodexWeekly
+                    string source = WeeklyFiles.Names()[(int)Pet.WeeklyKind] + "\n";
+                    if (Querying) return source + L.T("正在查询…", "Checking…");
+                    if (w == null) return source + (Pet.WeeklyKind != WeeklySource.Manual
                         ? WeeklyError ?? L.T("周用量不可用，请刷新用量。", "Weekly usage unavailable. Refresh usage.")
                         : L.T("请在设置中填写本周用量并勾选未来 7 天内的重置时间。", "Enter usage and check a reset within the next 7 days."));
                     return source + L.T("已用 ", "Used ") + w.Used + "% · " + L.T("剩余 ", "Left ") + (100-w.Used) +
-                        "% · " + L.T("重置 ", "Reset ") + DateTimeOffset.FromUnixTimeSeconds(w.Reset).LocalDateTime.ToString("MM-dd HH:mm");
+                        "% · " + (w.NoReset ? L.T("重置时间未知", "Reset unknown") :
+                        L.T("重置 ", "Reset ") + DateTimeOffset.FromUnixTimeSeconds(w.Reset).LocalDateTime.ToString("MM-dd HH:mm")) +
+                        (w.FileTime == default(DateTime) ? "" : "\n" + L.T("本地文件更新 ", "File updated ") + w.FileTime.ToLocalTime().ToString("HH:mm:ss"));
                 }
                 if (Pet.Mode == HpMode.Quota)
                 {

@@ -45,9 +45,11 @@ Choose OpenAI, Anthropic, Google Gemini, DeepSeek, xAI, OpenRouter, local Ollama
 
 ### Weekly subscription usage
 
+See [weekly sources and setup](docs/WEEKLY.md). Select **Muse · local remaining %** to use an existing PetDesk sync file. Claude Code and Google Antigravity support local status line exports. OpenRouter reports a weekly API key cap separately. Other clients can provide a weekly JSON file. Local files refresh on save, on demand and every 30 seconds while the overlay is active.
+
 Select **Mode → Weekly subscription usage** on either side. For a **Manual subscription reading**, enter the percentage already used, tick the reset time and set it to the actual local reset shown by the subscription service. A 31% reading leaves 69% HP. A reset outside the next seven days or an unchecked time gives N/A. No automatic refill or background polling.
 
-For **Codex**, save and right-click **Refresh usage**. The app calls the signed Windows Codex client for its signed-in account and reads only the [official rate limit window](https://developers.openai.com/codex/app-server/). Both sides share that account when selected, independently of API credentials. Check **Health details** for used, remaining and reset time. Readings expire after five minutes or at reset. This requires the supported desktop installation and an explicit seven-day window. Other subscriptions use manual readings.
+For **Codex**, save and right-click **Refresh usage**. The app calls the signed Windows Codex client for its signed-in account and reads only the [official rate limit window](https://developers.openai.com/codex/app-server/). Both sides share that account when selected, independently of API credentials. Check **Health details** for used, remaining and reset time. Readings expire after five minutes or at reset. This requires the supported desktop installation and an explicit seven-day window. Use manual readings for services without a supported export.
 
 **不可用** means unavailable. A missing reading never substitutes a fictional balance. In balance mode, use **刷新用量 / Refresh usage** after saving. Successful replies also trigger a refresh. Readings expire after five minutes. **查看血量详情** shows the amount and time where available. Local meters are informational. They cannot block spending or track other clients. Tests and balance calls are outside the local counters.
 

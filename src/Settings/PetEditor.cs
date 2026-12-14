@@ -16,6 +16,8 @@ namespace BattlePets
         readonly ComboBox provider, art;
         internal readonly ComboBox Mode;
         internal readonly ComboBox WeekSource;
+        internal readonly TextBox filePath, group;
+        readonly Button browse;
         internal readonly NumericUpDown WeekUsed;
         internal readonly DateTimePicker WeekReset;
         readonly Label usedLabel, resetLabel;
@@ -89,9 +91,18 @@ namespace BattlePets
             Mode.Items.Add(L.T("每周订阅用量", "Weekly subscription usage"));
             amountTitle = Ui.Label(right, "", 18, 270, 92);
             WeekSource = Ui.List(right, L.T("用量来源", "Usage source"), 112, 269, 264);
-            WeekSource.Items.AddRange(new[] { L.T("手动记录订阅页读数", "Manual subscription reading"),
-                L.T("Codex · 本机登录账号", "Codex · signed-in local account") });
-            WeekSource.SelectedIndex = current.CodexWeekly ? 1 : 0;
+            WeekSource.Items.AddRange(WeeklyFiles.Names());
+            WeekSource.SelectedIndex = (int)current.WeeklyKind;
+            filePath = Ui.Input(right, "Weekly file", 18, 302, 254, 260);
+            group = Ui.Input(right, "Quota bucket", 18, 333, 139, 55);
+            group.Text = current.WeeklyBucket ?? "gemini-weekly";
+            browse = Ui.Button(right, L.T("选择文件", "Browse"), 279, 300, 97);
+            browse.Click += delegate {
+                using (var open = new OpenFileDialog { Filter = WeekSource.SelectedIndex == (int)WeeklySource.Muse
+                    ? "Muse|muse_hp.txt" : "JSON|*.json" })
+                    if (open.ShowDialog(this) == DialogResult.OK) filePath.Text = open.FileName;
+            };
+            SetWeeklyPath();
             usedLabel = Ui.Label(right, L.T("已用 (%)", "Used (%)"), 18, 302, 90);
             WeekUsed = Ui.Number(right, "Used %", 112, 301, 264, 0, 100, current.WeekUsed ?? 0);
             resetLabel = Ui.Label(right, L.T("重置时间", "Resets at"), 18, 334, 90);
@@ -115,7 +126,10 @@ namespace BattlePets
             rateOut = Ui.Number(right, L.T("每百万输出 Token 单价", "Output price per million tokens"), 268, 306, 108, 0, 1000000, current.OutputRate, 5, .1m);
             hpInfo = Ui.Label(right, "", 18, 339, 358, 62, true);
             Ui.Label(right, L.T("当前  ·  ", "Current  ·  ") + host.HpText(index), 18, 403, 356, 23).ForeColor = Ui.Teal;
-            Ui.Label(right, host.HpDetail(index), 18, 426, 358, 30, true);
+            string detail = host.HpDetail(index);
+            if (current.Mode == HpMode.Weekly && detail.Contains("\n"))
+                detail = detail.Substring(detail.IndexOf('\n') + 1);
+            Ui.Label(right, detail, 18, 425, 358, 38, true);
 
             UpdateLists();
             provider.SelectedItem = current.Provider;
@@ -145,7 +159,7 @@ namespace BattlePets
             model.TextChanged += delegate { if (!Busy) status.Text = L.T("模型已变更，请重新测试。", "Model changed. Test again."); };
             remove.CheckedChanged += delegate { key.Clear(); RefreshHints(); };
             Mode.SelectedIndexChanged += delegate { RefreshHints(); };
-            WeekSource.SelectedIndexChanged += delegate { RefreshHints(); };
+            WeekSource.SelectedIndexChanged += delegate { SetWeeklyPath(); RefreshHints(); };
             art.SelectedIndexChanged += delegate { if (!updating) Preview(); };
             nameBox.TextChanged += delegate { if (NameChangedByUser != null) NameChangedByUser(); };
             Preview();
@@ -176,8 +190,12 @@ namespace BattlePets
             p.Endpoint = endpoint.Text.Trim();
             p.Prompt = prompt.Text;
             p.Mode = (HpMode)Mode.SelectedIndex;
-            p.CodexWeekly = WeekSource.SelectedIndex == 1;
-            p.WeekUsed = WeekReset.Checked && !p.CodexWeekly ? (int?)WeekUsed.Value : null;
+            p.Source = (WeeklySource)WeekSource.SelectedIndex;
+            p.CodexWeekly = p.Source == WeeklySource.Codex;
+            p.WeeklyFile = WeeklyFiles.Local(p.WeeklyKind) && filePath.Text.Trim() != WeeklyFiles.DefaultPath(p.WeeklyKind)
+                ? filePath.Text.Trim() : null;
+            p.WeeklyBucket = p.Source == WeeklySource.Antigravity ? group.Text.Trim() : null;
+            p.WeekUsed = WeekReset.Checked && p.Source == WeeklySource.Manual ? (int?)WeekUsed.Value : null;
             p.ResetUnix = p.WeekUsed.HasValue ? new DateTimeOffset(WeekReset.Value).ToUnixTimeSeconds() : 0;
             p.Manual = (int)manual.Value;
             p.TokenLimit = (int)tokens.Value;
@@ -188,6 +206,15 @@ namespace BattlePets
             p.OutputRate = rateOut.Value;
             p.Currency = currency.Text;
             return p;
+        }
+
+        void SetWeeklyPath()
+        {
+            var source = (WeeklySource)WeekSource.SelectedIndex;
+            filePath.Text = source == current.WeeklyKind && !String.IsNullOrEmpty(current.WeeklyFile)
+                ? current.WeeklyFile : WeeklyFiles.DefaultPath(source);
+            filePath.SelectionStart = filePath.Text.Length;
+            filePath.ScrollToCaret();
         }
 
         void RefreshHints()
@@ -212,12 +239,15 @@ namespace BattlePets
             budget.Visible = rateIn.Visible = rateOut.Visible = priceIn.Visible = priceOut.Visible = m == HpMode.Budget;
             currency.Visible = m == HpMode.Quota || m == HpMode.Budget;
             WeekSource.Visible = m == HpMode.Weekly;
+            browse.Visible = filePath.Visible = m == HpMode.Weekly && WeeklyFiles.Local(p.WeeklyKind);
+            group.Visible = m == HpMode.Weekly && p.WeeklyKind == WeeklySource.Antigravity;
             usedLabel.Visible = resetLabel.Visible = WeekReset.Visible = WeekUsed.Visible =
-                m == HpMode.Weekly && !p.CodexWeekly;
+                m == HpMode.Weekly && p.WeeklyKind == WeeklySource.Manual;
             if (m == HpMode.Weekly)
             {
                 amountTitle.Text = L.T("来源", "Source");
-                hpInfo.Top = p.CodexWeekly ? 305 : 362;
+                hpInfo.Top = p.CodexWeekly || p.WeeklyKind == WeeklySource.OpenRouter ? 305 :
+                    p.WeeklyKind == WeeklySource.Manual || p.WeeklyKind == WeeklySource.Antigravity ? 362 : 333;
                 hpInfo.Height = 400 - hpInfo.Top;
                 hpInfo.TextAlign = ContentAlignment.TopLeft;
                 hpInfo.Text = p.CodexWeekly
@@ -225,6 +255,29 @@ namespace BattlePets
                         "Save, then right-click → Refresh usage. Both pets share the local Codex CLI account. The pet API key is separate. Only a 7-day window is accepted.")
                     : L.T("按订阅页填已用比例，勾选本地重置时间才启用。血条显示剩余比例，到期后需重新记录。",
                         "Check the local reset time to apply. HP shows the remaining share. Update after reset.");
+                switch (p.WeeklyKind)
+                {
+                    case WeeklySource.Muse:
+                        hpInfo.Text = L.T("自动定位下载目录中的 PetDesk。每 30 秒只读 muse_hp.txt 的剩余比例，依赖已有的 Muse 同步。文件超过 5 分钟失效。",
+                            "Reads remaining % from PetDesk's muse_hp.txt every 30 seconds. Keep your existing Muse sync running. Files expire after 5 minutes.");
+                        break;
+                    case WeeklySource.Claude:
+                        hpInfo.Text = L.T("读取 Claude Code 状态栏七天用量。需配置状态栏导出或选择本地 JSON，详见使用说明。",
+                            "Reads seven_day from Claude Code status line JSON. Configure export or browse to a local snapshot. See README.");
+                        break;
+                    case WeeklySource.Antigravity:
+                        hpInfo.Text = L.T("读取状态栏 JSON。填写周模型组 ID，详见使用说明。",
+                            "Status line JSON. Enter the weekly bucket ID above. See README.");
+                        break;
+                    case WeeklySource.Export:
+                        hpInfo.Text = L.T("选择可信来源导出的周用量 JSON。仅接受 7 天窗口和有效的重置时间。格式详见使用说明。",
+                            "Choose a trusted weekly JSON export. Requires a 7-day window and a valid reset time. See README.");
+                        break;
+                    case WeeklySource.OpenRouter:
+                        hpInfo.Text = L.T("仅适用于 OpenRouter 官方地址和按周重置的 API 密钥。保存后右键刷新用量。这是密钥上限，与订阅分开。",
+                            "Requires the official OpenRouter URL and a weekly capped API key. Save and refresh usage. This measures a key cap, separate from subscriptions.");
+                        break;
+                }
                 return;
             }
             amountTitle.Text = new[] { "", L.T("满格金额", "Full bar"), L.T("Token 上限", "Token cap"), L.T("次数上限", "Call limit"), L.T("总预算", "Budget"), L.T("血量 (%)", "HP (%)") }[(int)m];

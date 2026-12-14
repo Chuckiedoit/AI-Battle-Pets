@@ -7,8 +7,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("AI Battle Pets")]
 [assembly: AssemblyProduct("AI Battle Pets")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
 
 namespace BattlePets
 {
@@ -17,6 +17,8 @@ namespace BattlePets
         [STAThread]
         static int Main(string[] args)
         {
+            if (args.Length == 1 && (args[0] == "--weekly-claude" || args[0] == "--weekly-agy"))
+                return WeeklyFiles.Capture(args[0] == "--weekly-claude");
             bool check = args.Contains("--check");
             try
             {

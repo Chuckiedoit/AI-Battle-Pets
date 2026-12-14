@@ -26,6 +26,13 @@ namespace BattlePets
         public HpMode Mode { get; set; }
         public int Manual { get; set; }
         public bool CodexWeekly { get; set; }
+        public WeeklySource? Source { get; set; }
+        public string WeeklyFile { get; set; }
+        public string WeeklyBucket { get; set; }
+        internal WeeklySource WeeklyKind
+        {
+            get { return Source ?? (CodexWeekly ? WeeklySource.Codex : WeeklySource.Manual); }
+        }
         public int? WeekUsed { get; set; }
         public long ResetUnix { get; set; }
         public int TokenLimit { get; set; }
@@ -58,6 +65,10 @@ namespace BattlePets
                 throw new UserError(L.T("请检查血量参数与单价。预算模式至少需要一项有效单价。", "Check limits and rates. A budget needs at least one positive price."));
             if (WeekUsed < 0 || WeekUsed > 100 || ResetUnix < 0 || ResetUnix > 4102444800L)
                 throw new UserError(L.T("周用量或时间无效。", "Invalid weekly usage or reset time."));
+            if (!Enum.IsDefined(typeof(WeeklySource), WeeklyKind))
+                throw new UserError(L.T("未知周用量来源。", "Unknown weekly source."));
+            if (WeeklyKind == WeeklySource.Antigravity && !WeeklyFiles.Bucket(WeeklyBucket))
+                throw new UserError(L.T("请选择以 -weekly 结尾的模型组。", "Choose a bucket ending in -weekly."));
             providers.Validate(this);
         }
     }

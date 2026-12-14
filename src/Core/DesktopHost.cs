@@ -43,6 +43,7 @@ namespace BattlePets
                 Warning += L.T("\n配置、插件或角色包无法加载，临时使用默认值。保存新设置会替换旧配置。", "\nCould not load profiles or media. Using defaults. Saving will replace the old settings.");
             }
             ReloadMeters();
+            RefreshLocal();
         }
 
         PetArt[] LoadArt(AppConfig config)
@@ -106,6 +107,7 @@ namespace BattlePets
                 if (reset[i]) { meters[i].Counters = new Usage(); Persist(i); }
                 else if (previous[i].Pet.ArtId == next.Pets[i].ArtId) meters[i].Simulation = previous[i].Simulation;
             }
+            RefreshLocal();
             return clean;
         }
 
@@ -165,12 +167,46 @@ namespace BattlePets
         {
             StartRefresh(0);
             StartRefresh(1);
+            RefreshLocal();
+            RefreshCap(0);
+            RefreshCap(1);
             RefreshWeekly();
+        }
+
+        internal void RefreshLocal()
+        {
+            foreach (var m in meters)
+            {
+                if (m.Pet.Mode != HpMode.Weekly || !WeeklyFiles.Local(m.Pet.WeeklyKind)) continue;
+                try
+                {
+                    m.Weekly = WeeklyFiles.Read(m.Pet);
+                    m.WeeklyError = m.Weekly == null ? L.T("文件中没有可信的周读数。", "No valid weekly reading in this file.") : null;
+                    m.Fetched = DateTime.UtcNow;
+                }
+                catch (Exception ex) { m.Weekly = null; m.WeeklyError = UserError.Safe(ex); }
+            }
+        }
+
+        async void RefreshCap(int side)
+        {
+            var m = meters[side];
+            if (m.Pet.Mode != HpMode.Weekly || m.Pet.WeeklyKind != WeeklySource.OpenRouter || m.Querying) return;
+            m.Weekly = null;
+            m.Querying = true;
+            try
+            {
+                m.Weekly = await Providers.WeeklyCap(m.Pet, keys.Get(side, m.Pet), lifetime.Token);
+                m.Fetched = DateTime.UtcNow;
+                m.WeeklyError = m.Weekly == null ? L.T("当前密钥没有有效的周上限。", "No valid weekly cap on this key.") : null;
+            }
+            catch (Exception ex) { m.WeeklyError = UserError.Safe(ex); }
+            finally { m.Querying = false; }
         }
 
         async void RefreshWeekly()
         {
-            var selected = meters.Where(m => m.Pet.Mode == HpMode.Weekly && m.Pet.CodexWeekly).ToArray();
+            var selected = meters.Where(m => m.Pet.Mode == HpMode.Weekly && m.Pet.WeeklyKind == WeeklySource.Codex).ToArray();
             if (TestMode || selected.Length == 0 || selected.Any(m => m.Querying)) return;
             foreach (var m in selected) { m.Querying = true; m.Weekly = null; m.WeeklyError = null; }
             WeeklyReading reading = null;

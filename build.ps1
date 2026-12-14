@@ -56,14 +56,14 @@ try {
     }
     if ($Package) {
         foreach ($file in @('README.md','README.zh-CN.md','THIRD_PARTY_NOTICES.md','ASSET_LICENSES.md','ASSETS.sha256',
-            'docs\ART.md','docs\PROVIDERS.md','docs\ARCHITECTURE.md','docs\PRIVACY.md',
+            'docs\ART.md','docs\PROVIDERS.md','docs\ARCHITECTURE.md','docs\PRIVACY.md','docs\WEEKLY.md',
             'examples\config.example.json','examples\plugin-example.json','assets\app.ico')) {
             $target = Join-Path $stage $file
             $null = New-Item -Path (Split-Path -Parent $target) -ItemType Directory -Force
             Copy-Item -LiteralPath $file -Destination $target
         }
         $null = New-Item -Path dist -ItemType Directory -Force
-        $out = Join-Path $PSScriptRoot 'dist\AI-Battle-Pets-0.2.0-windows-x64.zip'
+        $out = Join-Path $PSScriptRoot 'dist\AI-Battle-Pets-0.3.0-windows-x64.zip'
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $tempZip = Join-Path $run 'portable.zip'
         [IO.Compression.ZipFile]::CreateFromDirectory($stage, $tempZip, [IO.Compression.CompressionLevel]::Optimal, $true)
