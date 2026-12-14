@@ -138,15 +138,15 @@ namespace BattlePets
                     {
                         leftPet.Mode = mode;
                         form.DrawPreview(g);
-                        Check((bitmap.GetPixel(125, 83).A == 0) == (mode == HpMode.Weekly), "per-mode footer visibility");
-                        Check(bitmap.GetPixel(387, 83).A > 0, "right footer independent");
+                        Check((bitmap.GetPixel(125, 75).A == 0) == (mode == HpMode.Weekly), "per-mode footer visibility");
+                        Check(bitmap.GetPixel(387, 75).A > 0, "right footer independent");
                     }
                     rightPet.Mode = HpMode.Weekly;
                     leftPet.WeekUsed = 28;
                     rightPet.WeekUsed = 36;
                     leftPet.ResetUnix = rightPet.ResetUnix = DateTimeOffset.UtcNow.AddDays(2).ToUnixTimeSeconds();
                     form.DrawPreview(g);
-                    Check(bitmap.GetPixel(387, 83).A == 0, "both weekly footers hidden");
+                    Check(bitmap.GetPixel(387, 75).A == 0, "both weekly footers hidden");
                     Save(bitmap, "both-weekly");
                     leftPet.WeekUsed = rightPet.WeekUsed = null;
                     leftPet.ResetUnix = rightPet.ResetUnix = 0;

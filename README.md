@@ -15,7 +15,7 @@ Tidebell and Kilnkin live on your Windows desktop. Let them spar offline, ask ei
 
 ![The two independent profile selectors and settings panel](docs/images/settings.png)
 
-The default names are 汐铃 Tidebell and 陶栗 Kilnkin. All seven modes show the chat model above the bar. The row below shows local token totals and API question attempts. Weekly mode hides that row for the selected pet. Health details includes exact counts when large totals are abbreviated. In weekly mode the label beside the number identifies the source where supported. Health details shows the complete model ID even when the overlay shortens it.
+The default names are 汐铃 Tidebell and 陶栗 Kilnkin. The compact header shows the name and meter on one line. The row below shows local token totals and API question attempts. Weekly mode hides that row for the selected pet. Health details includes exact counts when large totals are abbreviated. In weekly mode the label beside the number identifies the source where supported. Find the model ID in Settings or Health details.
 
 ## Desktop controls
 

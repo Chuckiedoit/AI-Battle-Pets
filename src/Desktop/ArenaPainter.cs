@@ -84,17 +84,16 @@ namespace BattlePets
             string activity = host.Activity(side, true);
             if (activity.Length > 0)
             {
-                Polygon(g, Ink, 22,62, 229,62, 216,89, 39,89, 22,73);
-                Polygon(g, shade, 26,65, 225,65, 214,86, 40,86, 26,72);
-                Polygon(g, RGB(0x24243d), 27,65, 223,65, 213,84, 41,84, 27,71);
+                Polygon(g, Ink, 22,54, 229,54, 216,81, 39,81, 22,65);
+                Polygon(g, shade, 26,57, 225,57, 214,78, 40,78, 26,64);
+                Polygon(g, RGB(0x24243d), 27,57, 223,57, 213,76, 41,76, 27,63);
             }
-            Polygon(g, Color.FromArgb(95, Ink), 2,17, 13,5, 255,5, 254,72, 21,72, 2,52);
-            Polygon(g, Ink, 2,13, 13,1, 255,1, 254,68, 21,68, 2,48);
-            Polygon(g, light, 5,14, 14,4, 254,4, 254,65, 22,65, 5,47);
-            Polygon(g, RGB(0x2d2c47), 7,15, 15,6, 254,6, 254,63, 23,63, 7,46);
-            Polygon(g, light, 12, 16, 17, 10, 24, 10, 12, 23);
-            Polygon(g, shade, 14, 24, 27, 10, 30, 10, 18, 24);
-            g.TranslateTransform(0, 8);
+            Polygon(g, Color.FromArgb(95, Ink), 2,25, 13,13, 255,13, 254,64, 21,64, 2,44);
+            Polygon(g, Ink, 2,21, 13,9, 255,9, 254,60, 21,60, 2,40);
+            Polygon(g, light, 5,22, 14,12, 254,12, 254,57, 22,57, 5,39);
+            Polygon(g, RGB(0x2d2c47), 7,23, 15,14, 254,14, 254,55, 23,55, 7,38);
+            Polygon(g, light, 12,24, 17,18, 24,18, 12,31);
+            Polygon(g, shade, 14,32, 27,18, 30,18, 18,32);
             Polygon(g, Ink, 10, 37, 252, 37, 252, 55, 23, 55);
             for (int i = 0; i < 10; i++)
             {
@@ -114,12 +113,10 @@ namespace BattlePets
             }
             g.Restore(state);
             if (activity.Length > 0)
-                Type(g, activity, caption, light, new Rectangle(right ? 299 : 39, 64, 174, 20), StringAlignment.Center);
-            Type(g, pet.Model, caption, RGB(0xd0d5ed), new Rectangle(right ? 294 : 31, 25, 187, 18),
+                Type(g, activity, caption, light, new Rectangle(right ? 299 : 39, 56, 174, 20), StringAlignment.Center);
+            Type(g, pet.Name, label, Paper, new Rectangle(right ? 377 : 31, 14, 104, 22),
                 right ? StringAlignment.Far : StringAlignment.Near);
-            Type(g, pet.Name, label, Paper, new Rectangle(right ? 377 : 31, 5, 104, 22),
-                right ? StringAlignment.Far : StringAlignment.Near);
-            Type(g, host.HpText(side), small, light, new Rectangle(right ? 294 : 135, 5, 83, 22),
+            Type(g, host.HpText(side), small, light, new Rectangle(right ? 294 : 135, 14, 83, 22),
                 right ? StringAlignment.Near : StringAlignment.Far);
         }
 
@@ -285,7 +282,7 @@ namespace BattlePets
             Pet(g, 1);
             Effects(g);
             if (gear) Badge(g, 308, 83, L.T("设置", "Settings"), Paper);
-            if (hovered >= 0) Badge(g, Head(hovered).X, 102, L.T("单击提问", "Click to ask"), Accent[hovered]);
+            if (hovered >= 0) Badge(g, Head(hovered).X, 95, L.T("单击提问", "Click to ask"), Accent[hovered]);
             string status = null;
             if (duel.Paused) status = L.T("已暂停", "Paused");
             else if (duel.State == Duel.Phase.Knockout) status = "K.O.";

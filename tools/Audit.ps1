@@ -33,7 +33,7 @@ try {
     }
     # Reviewed renders from the previous UI. Only allow these exact files in past commits.
     $oldPreviews = @{
-        'docs/images/battle.png' = @('c097295775b0b2373526203439ad3dca6e2bc29b','7667f49b79211e196aeee1d5991dcdbffda916b5')
+        'docs/images/battle.png' = @('c097295775b0b2373526203439ad3dca6e2bc29b','7667f49b79211e196aeee1d5991dcdbffda916b5','305887d72c818152dcba3d971198394449f835b8')
         'docs/images/bubble.png' = '76a6cccd9bbd76c0f42dfceb3ffcd2bdfb70e7db'
         'docs/images/settings.png' = 'e5467ffdd0466a49c82e3ff7c28a2780db3a52fd'
     }
